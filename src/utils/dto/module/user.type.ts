@@ -6,7 +6,7 @@ export interface User {
     mobile: string;
     designation: string;
     password?: string; // optional / usually not sent
-    user_type: "admin" | "district_officer" | "taluka_officer" | "village_officer";
+    user_type: "admin";
     user_type_id: number;
     is_active: boolean;
     status: 'approved' | 'pending' | 'rejected';
