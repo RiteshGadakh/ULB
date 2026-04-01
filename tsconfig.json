@@ -1,0 +1,60 @@
+{
+    // "extends": "./tsconfig.base.json",
+    "compilerOptions": {
+        "jsx": "react-jsx", // or "react" for React < 17
+        "module": "ESNext",
+        "target": "ESNext", // or ES2020/ESNext
+        "moduleResolution": "bundler",
+        "skipLibCheck": true,
+        "lib": [
+            "DOM",
+            "ES2020"
+        ],
+        "baseUrl": ".",
+        "downlevelIteration": true,
+        "esModuleInterop": true,
+            "strict": true,
+        "allowSyntheticDefaultImports": true,
+        "paths": {
+            "@components/*": [
+                "src/components/*"
+            ],
+            "@utils/*": [
+                "src/utils/*"
+            ],
+            "@hooks/*": [
+                "src/hooks/*"
+            ],
+            "@assets/*": [
+                "src/assets/*"
+            ],
+            "@styles/*": [
+                "src/styles/*"
+            ],
+            "@constant/*": [
+                "src/constant/*"
+            ],
+            "@theme/*": [
+                "src/theme/*"
+            ],
+            "@routes/*": [
+                "src/routes/*"
+            ],
+            "@redux/*": [
+                "src/redux/*"
+            ],
+            "@providers/*": [
+                "src/providers/*"
+            ],
+            "@pages/*": [
+                "src/pages/*"
+            ],
+            "@layout/*": [
+                "src/layout/*"
+            ]
+        }
+    },
+    "include": [
+        "src"
+    ]
+}

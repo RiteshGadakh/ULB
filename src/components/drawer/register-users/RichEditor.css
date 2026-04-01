@@ -1,0 +1,51 @@
+.premium-editor-body {
+    padding-left: 20px;
+        padding-right: 20px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: #2c2c2c;
+    background: #ffffff;
+}
+
+/* Smooth selection */
+.premium-editor-body ::selection {
+    background: rgba(25, 118, 210, 0.25);
+}
+
+/* Headings */
+.premium-editor-body h1 {
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.premium-editor-body h2 {
+    font-size: 28px;
+    margin-bottom: 12px;
+}
+
+.premium-editor-body h3 {
+    font-size: 24px;
+    margin-bottom: 12px;
+}
+
+.editor-btn {
+    transition: all 0.25s ease;
+    border-radius: 10px !important;
+}
+
+.editor-btn:hover {
+    background: rgba(25, 118, 210, 0.08) !important;
+}
+
+.editor-btn.active {
+    background: rgba(25, 118, 210, 0.18) !important;
+    color: #1976d2;
+}
+.premium-editor-body .ProseMirror-focused {
+    caret-color: #1976d2 !important;
+}
+.premium-editor-body .ProseMirror-focused {
+    outline: none !important;
+    border: none !important;
+    box-shadow: none !important;
+}
