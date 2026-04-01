@@ -44,7 +44,7 @@ import { setPermission } from "@redux/reducer/permissionSlice";
 const T = {
     /* Background — swap to your own asset path */
     bgImage:
-        "url('https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1920&q=80')",
+        "url('https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1920&q')",
 
     /* Purple palette */
     purple900: "#1a0533",
@@ -53,21 +53,21 @@ const T = {
     purple400: "#a855f7",
 
     /* Cyan accent */
-    cyan400:   "#22d3ee",
-    cyan300:   "#67e8f9",
-    cyan200:   "#a5f3fc",
+    cyan400: "#22d3ee",
+    cyan300: "#67e8f9",
+    cyan200: "#a5f3fc",
 
     /* Glass card */
-    glassBg:     "rgba(20, 4, 46, 0.58)",
+    glassBg: "rgba(20, 4, 46, 0.58)",
     glassBorder: "rgba(103, 232, 249, 0.18)",
 
     /* Text */
     textPrimary: "#f0f9ff",
-    textMuted:   "rgba(240,249,255,0.48)",
+    textMuted: "rgba(240,249,255,0.48)",
 
     /* Fonts */
     fontDisplay: "'Outfit', sans-serif",
-    fontBody:    "'DM Sans', sans-serif",
+    fontBody: "'DM Sans', sans-serif",
 };
 
 /* ─────────────────────────────────────────────
@@ -76,17 +76,20 @@ const T = {
 const fieldSx = {
     "& .MuiOutlinedInput-root": {
         borderRadius: "12px",
-        backgroundColor: "rgba(255,255,255,0.06)",
+        backgroundColor: "transparent",         
         color: T.textPrimary,
         fontSize: "0.9rem",
         fontFamily: T.fontBody,
         transition: "background 0.2s, box-shadow 0.2s",
-        "&:hover": { backgroundColor: "rgba(255,255,255,0.09)" },
+        "&:hover": { backgroundColor: "rgba(255,255,255,0.04)" },
         "&.Mui-focused": {
-            backgroundColor: "rgba(34,211,238,0.07)",
+            backgroundColor: "rgba(34,211,238,0.05)",
             boxShadow: `0 0 0 2.5px ${T.cyan400}40`,
         },
-        "& fieldset": { borderColor: "rgba(103,232,249,0.2)" },
+        "& fieldset": {
+            borderColor: "rgba(103,232,249,0.2)",
+            legend: { display: "none" },          
+        },
         "&:hover fieldset": { borderColor: `${T.cyan400}70` },
         "&.Mui-focused fieldset": { borderColor: T.cyan400, borderWidth: "1.5px" },
     },
@@ -104,10 +107,10 @@ const LoginPage: React.FC = () => {
     const dispatch = useDispatch();
     const { isMobile } = useResponsive();
 
-    const [loading, setLoading]           = useState<boolean>(false);
+    const [loading, setLoading] = useState<boolean>(false);
     const [errorMessage, setErrorMessage] = useState<string>("");
-    const [username, setUsername]         = useState<string>("");
-    const [password, setPassword]         = useState<string>("");
+    const [username, setUsername] = useState<string>("");
+    const [password, setPassword] = useState<string>("");
     const [showPassword, setShowPassword] = useState<boolean>(false);
 
     const clearError = () => setErrorMessage("");
@@ -136,8 +139,8 @@ const LoginPage: React.FC = () => {
 
             const Permissions = PermissionUsingRole[data.User.user_type];
             const rec = {
-                roles:    Permissions.roles,
-                menus:    Permissions.menus,
+                roles: Permissions.roles,
+                menus: Permissions.menus,
                 sidemenu: filterNavigableMenus(Permissions.menus),
             };
             localStorage.setItem("roles_permissions", encryptText(JSON.stringify(rec)));
@@ -150,7 +153,7 @@ const LoginPage: React.FC = () => {
                 })
             );
         } else {
-            setErrorMessage(message || "Invalid credentials. Please try again.");
+            setErrorMessage("Invalid credentials. Please try again.");
         }
 
         setLoading(false);
@@ -166,7 +169,6 @@ const LoginPage: React.FC = () => {
             {/* Google Fonts + keyframes */}
             <style>{`
                 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap');
-
                 @keyframes bgPan {
                     0%   { transform: scale(1.08) translateX(0px);   }
                     50%  { transform: scale(1.08) translateX(-18px);  }
@@ -353,7 +355,7 @@ const LoginPage: React.FC = () => {
                                     letterSpacing: "0.2px",
                                 }}
                             >
-                                Sign in to your account
+                                Sign in to ULB account
                             </Typography>
                         </Box>
 
@@ -367,6 +369,7 @@ const LoginPage: React.FC = () => {
                             autoComplete="username"
                             onChange={(e) => { setUsername(e.target.value); clearError(); }}
                             InputProps={{
+                                notched: false,                           // ← stops MUI cutting the notch
                                 startAdornment: (
                                     <InputAdornment position="start">
                                         <PersonOutlineOutlined
