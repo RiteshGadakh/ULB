@@ -39,7 +39,7 @@ const LoaderText = () => {
                 maxWidth: '300px',     // optional: wraps nicely
                 lineHeight: '1.5',
             }}>
-                संत सेवालाल महाराज बंजारा-लबाना तांडा समृद्धी योजना
+                ULB PATANA
             </div>
         </div>
     );

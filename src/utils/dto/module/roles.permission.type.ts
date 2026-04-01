@@ -32,7 +32,7 @@ export interface Menu {
 
 
 
-export type UserRole = "admin" | "district_officer" | "taluka_officer" | "division_officer" | "village_officer";
+export type UserRole = "admin";
 
 // Role definition
 export interface RolesType {
