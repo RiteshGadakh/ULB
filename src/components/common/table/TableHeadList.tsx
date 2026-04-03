@@ -10,7 +10,7 @@ const TableHeadList = ({ headCells }: TableHeadListProps) => {
     const { isMobile } = useResponsive();
 
     // Professional Arctic/Slate Theme Colors
-    const HEADER_BG = "#f1f5f9"; // Soft Slate-100 for a distinct header
+    const HEADER_BG = "#f1f5f9"; 
     const TEXT_COLOR = "#475569"; // Slate-600 for high-end readability
     const BORDER_COLOR = "#cbd5e1"; // Slate-300 for clean separation
 
@@ -20,12 +20,11 @@ const TableHeadList = ({ headCells }: TableHeadListProps) => {
                 position: "sticky", 
                 top: 0, 
                 zIndex: 10, 
-                backgroundColor: "#ffffff", // Container background
+                backgroundColor: "#ffffff",
             }} 
         >
             <TableRow>
                 {headCells.map((headCell) => {
-                    // Logic: If numeric is true, align right. Default to left.
                     const cellAlignment = headCell.numeric ? "right" : "left";
 
                     return (
@@ -37,12 +36,10 @@ const TableHeadList = ({ headCells }: TableHeadListProps) => {
                                 width: headCell.width,
                                 backgroundColor: HEADER_BG,
                                 borderBottom: `2px solid ${BORDER_COLOR}`,
-                                // Handle sticky columns (like ULB Name)
                                 ...(headCell.isSticky && {
                                     position: isMobile ? 'relative' : "sticky",
                                     [headCell.isSticky.position]: headCell.isSticky.positionStart || 0,
                                     zIndex: (headCell.isSticky.zIndex ?? 5) + 2,
-                                    // Visual "lifting" effect for sticky columns
                                     boxShadow: headCell.isSticky.position === 'left' 
                                         ? "2px 0 4px -2px rgba(0,0,0,0.1)" 
                                         : "-2px 0 4px -2px rgba(0,0,0,0.1)",

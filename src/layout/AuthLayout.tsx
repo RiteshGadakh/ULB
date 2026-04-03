@@ -8,7 +8,7 @@ import { NAVIGATE_ADMIN_PAGE, NAVIGATE_AUTH } from '@constant/urls.config';
 const AuthLayout = ({ children }: { children: React.ReactNode }) => {
     const authUser = useSelector((state: RootState) => state.authUser);
     const permission = useSelector((state: RootState) => state.permission);
-    const userTypes = ["admin", "district_officer", "taluka_officer","division_officer", "village_officer"]
+    const userTypes = ["admin"]
 
     if (isLoggedIn(authUser) && permission.menus) {
         const userType = authUser?.User?.user_type;

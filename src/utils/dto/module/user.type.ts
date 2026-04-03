@@ -1,22 +1,21 @@
 export interface User {
     id: number;
     uuid: string;
+    employee_code: string; 
     name: string;
     email: string;
     mobile: string;
     designation: string;
-    password?: string; // optional / usually not sent
-    user_type: "admin";
+    user_type: string;
     user_type_id: number;
+    location_id: number;   
+    financial_year_id: number;
     is_active: boolean;
-    status: 'approved' | 'pending' | 'rejected';
-    address: string;
-    taluka_id: number;
-    taluka_name: string;
-    district_id: number;
-    district_name: string;
-    created_at: string; // ISO datetime
-    updated_at: string; // ISO datetime
+    created_at: string;
+    updated_at: string;
+    company_id: number;
+    location_name: string;
+    location_address: string;
 }
 
 export type LoginResponse = {
