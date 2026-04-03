@@ -9,4 +9,6 @@ export const DeleteItemService = async ( endpoint: string, payload: any ) => { r
 
 export const OfficerMasterListService = (payload: any) => handlePostRequest<any>('', payload, FAMILIA_LINK_API_SERVER_URL);
 
+export const CommentMasterListService = (payload: any) => handlePostRequest<any>('', payload, FAMILIA_LINK_API_SERVER_URL);
+// master/comment/list
 

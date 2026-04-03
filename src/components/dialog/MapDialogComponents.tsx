@@ -5,6 +5,7 @@ const ChangePasswordDialog = lazy(() => import("./component/common-dailog/Change
 const ImportExcelConfirmationDialog = lazy(() => import("./docs/ExportExcelConfirmation"));
 
 const CreateOfficer = lazy(()=> import ("./masters/officer-master/CreateOfficer"))
+const CreateComment = lazy(()=> import ("./masters/comment-master/CreateComment"))
 
 const MapDialogComponents: Record<string, React.LazyExoticComponent<React.FC<any>>> = {
      PhotoViewer, 
@@ -13,6 +14,7 @@ const MapDialogComponents: Record<string, React.LazyExoticComponent<React.FC<any
 
     // Master Dailog
     CreateOfficer,
+    CreateComment,
 
 };
 

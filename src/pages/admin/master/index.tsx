@@ -75,6 +75,17 @@ const MASTER_CARDS = [
         path: "/masters/grants",
         fullWidth: false,
     },
+    {
+        id: "panel-comments",
+        title: "Comment Master",
+        icon: "📝", 
+        description: "Create, manage, and monitor all system comments and remarks in one place",
+        tag: "9 Active Comments",
+        tagColor: "#10b981", 
+        gradient: "linear-gradient(135deg, #34d399 0%, #059669 100%)",
+        path: `/admin${NAVIGATE_MASTER.MASTERS}${NAVIGATE_MASTER.COMMENTS_MASTER}`,
+        fullWidth: false,
+    }
 ];
 const MasterCards = () => {
     const navigate = useNavigate();

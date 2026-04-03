@@ -9,6 +9,7 @@ const Error404 = lazy(() => import('@pages/error/Error404'))
 const MasterCards = lazy(() => import('@pages/admin/master'))
 const OfficerMasterList = lazy(() => import('@pages/admin/master/officer-master/OfficerMasterList'))
 const ContractorMasterList = lazy(() => import('@pages/admin/master/contractor-master/ContractorMasterList'))
+const CommentMasterList = lazy(() => import('@pages/admin/master/comment-master/CommentMasterList'))
 
 
 const MastersRoute = () => {
@@ -20,8 +21,8 @@ const MastersRoute = () => {
                 <Route index element={<MasterCards />} />
                 <Route path={NAVIGATE_MASTER.OFFICER_MASTER} element={<OfficerMasterList />} />
                 <Route path={NAVIGATE_MASTER.OFFICER_MASTER} element={<OfficerMasterList />} />
-                <Route path={NAVIGATE_MASTER.CONTRACTORS_MASTER} element={<ContractorMasterList />} />
-                
+                <Route path={NAVIGATE_MASTER.CONTRACTORS_MASTER} element={<ContractorMasterList />}  />
+                <Route path={NAVIGATE_MASTER.COMMENTS_MASTER} element={<CommentMasterList />} />
 
             </Routes>
 
