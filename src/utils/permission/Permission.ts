@@ -36,6 +36,19 @@ export const PermissionUsingRole: PermissionType = {
                 sub_menus: null,
             },
         ],
-        "sidemenu": []
+        "sidemenu": [
+            {
+                id: 1,
+                name: "Master",
+                menu_id: 0,
+                slug: "master",
+                url: NAVIGATE_MASTER_PAGE.MASTER_PAGE,
+                menu_order: 0,
+                is_navigation: 1,
+                icon: "Settings",
+                permissions: ["view-master"],
+                sub_menus: null,
+            },
+        ]
     },
 };

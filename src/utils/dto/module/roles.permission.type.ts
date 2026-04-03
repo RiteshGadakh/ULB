@@ -32,7 +32,7 @@ export interface Menu {
 
 
 
-export type UserRole = "admin";
+export type UserRole=  "admin";
 
 // Role definition
 export interface RolesType {
@@ -62,8 +62,8 @@ export interface RolePermission {
     sidemenu: MenuType[];
 }
 
-export type PermissionType = Record<UserRole, RolePermission>;
-
+// export type PermissionType = Record<UserRole, RolePermission>;
+export type PermissionType = any;
 
 export type MenuItem = {
     id: number;
