@@ -3,7 +3,8 @@ import { Route, Routes } from 'react-router-dom';
 
 import LoaderText from '@components/common/loader/LoaderText';
 import AdminLayout from '@layout/AdminLayout';
-import { NAVIGATE_ADMIN } from '@constant/urls.config';
+import { NAVIGATE_ADMIN, NAVIGATE_MASTER } from '@constant/urls.config';
+import MastersRoute from './MasterRoute';
 
 const Error404 = lazy(() => import('@pages/error/Error404'))
 
@@ -17,6 +18,9 @@ const AdminRoute = () => {
                 <Routes>
                     <Route path='*' element={<Error404 />} />
                     <Route path={NAVIGATE_ADMIN.DASHBOARD} element={<AdminDahboardPage />} />
+
+                    {/* Master Route */}
+                    <Route path={NAVIGATE_MASTER.MASTERS + "/*"} element={<MastersRoute />}/>
                     
                 </Routes>
             </AdminLayout>
