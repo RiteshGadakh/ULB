@@ -19,3 +19,42 @@ export const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 export const CommonUnderDevelopement: string = "This feature is under development and will be available soon.";
 
 
+// --- Common Premium Styles ---
+export const MasterTextFieldStyles = {
+    "& .MuiOutlinedInput-root": {
+        borderRadius: "8px",
+        transition: "all 0.2s ease-in-out",
+        "&:hover": {
+            backgroundColor: "#ffffff",
+            boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
+        },
+        "&.Mui-focused": {
+            backgroundColor: "#ffffff",
+            boxShadow: "0 6px 15px rgba(79, 70, 229, 0.08)",
+            "& fieldset": {
+                border: "2px solid #4F46E5 !important",
+            },
+        },
+    },
+    "& .MuiFormHelperText-root": {
+        fontSize: "10px",
+        fontWeight: 500,
+        mx: 1,
+    },
+};
+
+export const labelStyles = {
+    fontSize: "14px",
+    fontWeight: 800,
+    // textTransform: "uppercase",
+    letterSpacing: "0.10rem",
+    color: "#475569",
+    ml: 0.5,
+    mb: 0.5,
+    display: "block",
+    transition: "all 0.3s ease",
+    "&.Mui-focused": {
+        color: "#4F46E5",
+        letterSpacing: "0.2rem",
+    },
+};

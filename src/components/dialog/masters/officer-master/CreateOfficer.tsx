@@ -19,47 +19,8 @@ import { RootState } from "@redux/store";
 import { showSnackbar } from "@redux/reducer/snackbarMessageSlice";
 import { setModuleRefresh } from "@redux/reducer/refreshSlice";
 import { closeDialog } from "@redux/reducer/dialogSlice";
-
-// --- Common Premium Styles ---
-const MasterTextFieldStyles = {
-    "& .MuiOutlinedInput-root": {
-        borderRadius: "10px",
-        backgroundColor: "#f8fafc",
-        transition: "all 0.2s ease-in-out",
-        "&:hover": {
-            backgroundColor: "#ffffff",
-            boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
-        },
-        "&.Mui-focused": {
-            backgroundColor: "#ffffff",
-            boxShadow: "0 6px 15px rgba(79, 70, 229, 0.08)",
-            "& fieldset": {
-                border: "1px solid #4F46E5 !important",
-            },
-        },
-    },
-    "& .MuiFormHelperText-root": {
-        fontSize: "10px",
-        fontWeight: 500,
-        mx: 1,
-    },
-};
-
-const labelStyles = {
-    fontSize: "12px",
-    fontWeight: 800,
-    textTransform: "uppercase",
-    letterSpacing: "0.15rem",
-    color: "#475569",
-    ml: 0.5,
-    mb: 0.5,
-    display: "block",
-    transition: "all 0.3s ease",
-    "&.Mui-focused": {
-        color: "#4F46E5",
-        letterSpacing: "0.2rem",
-    },
-};
+import { CreateUpdateOfficerMasterService } from "@utils/services/master.service";
+import { MasterTextFieldStyles, labelStyles } from "@constant/commonFunction";
 
 const Options = {
     "departmentOptions": [
@@ -77,13 +38,22 @@ const Options = {
     ]
 }
 
+export interface OfficerFormValues {
+    full_name: string;
+    designation: string;
+    department: string;
+    approval_authority: string;
+    mobile: string;
+    email: string;
+}
+
 const CreateOfficer = () => {
     const dispatch = useDispatch();
     const dialogPayload = useSelector((state: RootState) => state.dialog.payload);
 
     const isUpdate = !!dialogPayload?.id;
 
-    const formik = useFormik({
+    const formik = useFormik<OfficerFormValues>({
         enableReinitialize: true,
         initialValues: {
             full_name: dialogPayload?.full_name || "",
@@ -102,12 +72,30 @@ const CreateOfficer = () => {
             email: Yup.string().email("Invalid email").required("Email is required"),
         }),
         onSubmit: async (values) => {
-            dispatch(showSnackbar({
-                type: "success",
-                message: isUpdate ? "Officer updated successfully" : "Officer saved successfully",
-            }));
-            dispatch(setModuleRefresh({ moduleName: "OfficerRefresh", refresh: true }));
-            dispatch(closeDialog());
+
+            const payload = {
+                full_name: values.full_name,
+                designation: values.designation,
+                department: values.department,
+                approval_authority: values.approval_authority,
+                mobile: values.mobile,
+                email: values.email,
+            }
+            const { code, data, message } = await CreateUpdateOfficerMasterService(payload, isUpdate)
+            if (code === 200) {
+                dispatch(showSnackbar({
+                    type: "success",
+                    message: message || isUpdate ? "Officer updated successfully" : "Officer saved successfully",
+                }));
+                dispatch(setModuleRefresh({ moduleName: "OfficerRefresh", refresh: true }));
+                dispatch(closeDialog());
+            }
+            else {
+                dispatch(showSnackbar({
+                    type: "error",
+                    message: message || "Failed to save officer details. Please try again.",
+                }));
+            }
         },
     });
 
