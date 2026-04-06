@@ -231,7 +231,7 @@ const OfficerMasterList = () => {
 
                     <StyleTableCell>
                       <Typography fontWeight={500}>
-                        {row.department_name}
+                        {row.officer_name}
                       </Typography>
                     </StyleTableCell>
 

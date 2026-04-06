@@ -86,6 +86,20 @@ const CreateComment = () => {
         },
     });
 
+    // create API
+    // onSubmit: async (values) => {
+    //   const payload = {
+    //     ...(dialogPayload?.id && { id: dialogPayload.id }),
+    //     position: values.position,
+    //   };
+
+    //   let res;
+    //   if (dialogPayload?.id) {
+    //     res = await PositionUpdateService(payload);
+    //   } else {
+    //     res = await PositionStoreService(payload);
+    //   }
+
     return (
         <GlobalDialogContent
             dialogBody={
@@ -139,7 +153,7 @@ const CreateComment = () => {
                         '&:hover': { backgroundColor: "#4338CA" }
                     }}
                 >
-                    {formik.isSubmitting ? (isUpdate ? "Updating..." : "Saving...") : (isUpdate ? "Update Officer" : "Save Officer")}
+                    {formik.isSubmitting ? (isUpdate ? "Updating..." : "Saving...") : (isUpdate ? "Update Comment" : "Save Comment")}
                 </Button>
             }
         />

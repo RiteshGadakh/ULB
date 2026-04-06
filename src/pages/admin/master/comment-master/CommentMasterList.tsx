@@ -20,6 +20,7 @@ import { CommentMasterListService } from "@utils/services/master.service";
 const headCells = [
   { id: "comment_name", label: "Comment Name", width: 300 },
   { id: "checklist_type", label: "Checklist Type", width: 200 },
+  { id: "action", label: "Action", width: 200 },
 ];
 
 interface Payload {
@@ -226,12 +227,14 @@ const CommentMasterList = () => {
                     }}
                   >
                     <StyleTableCell>
-                      {index + 1}
+                      <Typography fontWeight={500}>
+                        {row.comment_name}
+                      </Typography>
                     </StyleTableCell>
 
                     <StyleTableCell>
                       <Typography fontWeight={500}>
-                        {row.department_name}
+                        {row.checklist_type}
                       </Typography>
                     </StyleTableCell>
 
