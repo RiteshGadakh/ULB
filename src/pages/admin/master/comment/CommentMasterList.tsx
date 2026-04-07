@@ -15,6 +15,7 @@ import TableSkeleton from "@components/common/loader/TableSkeleton";
 import NoDataFound from "@components/common/table/NoDataFoundModule";
 import CustomPagination from "@components/common/table/TablePagination";
 import { CommentMasterListService } from "@utils/services/master.service";
+import { CommentItem } from "@utils/dto/module/master.type";
 
 
 const headCells = [
@@ -23,10 +24,10 @@ const headCells = [
   { id: "action", label: "Action", width: 200 },
 ];
 
-interface Payload {
+export interface Payload {
   limit: number;
   offset: number;
-  totalCount: number;
+  totalCount?: number;
   search: string;
 }
 
@@ -43,6 +44,7 @@ const CommentMasterList = () => {
   const [loading, setLoading] = useState(false);
   const [comment, setComment] = useState<any[]>([]);
   const [payload, setPayload] = useState<Payload>(defaultPayload);
+  console.log("co,ment....", comment)
 
   const refresh = useSelector((state: RootState) => state.refresh?.CommentRefresh);
 
@@ -58,7 +60,7 @@ const CommentMasterList = () => {
   const fetchCommentMasterList = useCallback(async () => {
     setLoading(true);
 
-    const filters = {
+    const filters: Payload = {
       limit: payload.limit,
       offset: payload.offset,
       search: payload.search.trim(),
@@ -68,7 +70,7 @@ const CommentMasterList = () => {
 
     if (code === 200 && data) {
       setComment(data.data || []);
-      setPayload((prev) => ({ ...prev, totalCount: data.total_count }));
+      setPayload((prev) => ({ ...prev, totalCount: data.total_count || 0 }));
     } else {
       setComment([]);
       setPayload((prev) => ({ ...prev, totalCount: 0 }));
@@ -98,29 +100,29 @@ const CommentMasterList = () => {
   };
 
   const handleDepartmentAdd = () => {
-    dispatch(openDialog({ title: "Add Comment", dialogType: "CreateComment", size: "sm", isFullScreen: false }));
+    dispatch(openDialog({ title: "Add Comment", dialogType: "CreateCommentMaster", size: "sm", isFullScreen: false }));
   };
 
   const handleEditDepartment = (row: any) => {
-    dispatch(openDialog({ title: "Edit Comment", dialogType: "CreateComment", size: "sm", payload: row }));
+    dispatch(openDialog({ title: "Edit Comment", dialogType: "CreateCommentMaster", size: "sm", payload: row }));
   };
 
-  const handleDeleteDepartment = (row: any) => {
-    dispatch(
-      openDialog({
-        dialogType: "DeleteDialog",
-        title: `Delete ${row.department_name} Department`,
-        payload: {
-          endpoint: "department/delete",
-          requestData: { id: row.id },
-          successMessage: "Department deleted successfully",
-          refreshModule: "DepartmentRefresh",
-          itemName: row.department_name || "Department",
-        },
-        size: "sm",
-      })
-    );
-  };
+  const handleDeleteComment = (row: any) => {
+      dispatch(
+        openDialog({
+          dialogType: "DeleteDialog",
+          title: `Delete ${row.comment_name} Comment`,
+          payload: {
+            endpoint: "master/comment/delete",
+            requestData: { id: row.id },
+            successMessage: "Comment deleted successfully",
+            refreshModule: "CommentRefresh",
+            itemName: row.comment_name || "Comment",
+          },
+          size: "sm",
+        })
+      );
+    };
 
   const handleClearSearch = () => {
     setPayload(prev => ({
@@ -136,17 +138,6 @@ const CommentMasterList = () => {
       <PageHead
         primary="Comment Master"
         back={
-          // <IconButton
-          //     onClick={() => navigate('/admin/master')}
-          //     color="info"
-          //     sx={{
-          //         "&:hover": {
-          //             backgroundColor: "#bae6fd",
-          //         },
-          //     }}
-          // >
-          //     <ArrowBigLeft />
-          // </IconButton>
           <DepartureBoard />
         }
         secondary={
@@ -216,8 +207,7 @@ const CommentMasterList = () => {
 
               <TableBody>
 
-                {comment.map((row, index) => (
-
+                {comment.map((row) => (
                   <TableRow
                     key={row.id}
                     hover
@@ -239,26 +229,22 @@ const CommentMasterList = () => {
                     </StyleTableCell>
 
                     <StyleTableCell>
-
                       <CommonIconButton
                         icon={<EditNoteOutlined />}
                         onClick={() => handleEditDepartment(row)}
                         colorTheme="edit"
-                        tooltip="Edit Department"
+                        tooltip="Edit Comment"
                       />
 
                       <CommonIconButton
                         icon={<DeleteForeverOutlined />}
-                        onClick={() => handleDeleteDepartment(row)}
+                        onClick={() => handleDeleteComment(row)}
                         colorTheme="delete"
                         sx={{ ml: 1 }}
-                        tooltip="Delete Department"
+                        tooltip="Delete Comment"
                       />
-
                     </StyleTableCell>
-
                   </TableRow>
-
                 ))}
 
               </TableBody>

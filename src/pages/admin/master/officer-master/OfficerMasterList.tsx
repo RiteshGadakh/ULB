@@ -19,6 +19,10 @@ import { OfficerMasterListService } from "@utils/services/master.service";
 const headCells = [
   { id: "sr_no", label: "Sr. No.", width: 100 },
   { id: "officer_name", label: "Officer Name", width: 300 },
+  {id:"designation", label: "Designation", width: 300},
+  { id: "mobile_number", label: "Mobile Number", width: 200 },
+  { id: "approval_role", label: "Approval Role", width: 300 },
+  { id: "status", label: "Status", width: 100 },
   { id: "action", label: "Action", width: 200 },
 ];
 
@@ -108,13 +112,13 @@ const OfficerMasterList = () => {
     dispatch(
       openDialog({
         dialogType: "DeleteDialog",
-        title: `Delete ${row.department_name} Department`,
+        title: `Delete ${row.officer_name} Officer`,
         payload: {
-          endpoint: "department/delete",
+          endpoint: "master/officer/delete",
           requestData: { id: row.id },
-          successMessage: "Department deleted successfully",
-          refreshModule: "DepartmentRefresh",
-          itemName: row.department_name || "Department",
+          successMessage: "Officer deleted successfully",
+          refreshModule: "OfficerRefresh",    
+          itemName: row.officer_name || "Officer",
         },
         size: "sm",
       })
@@ -232,6 +236,30 @@ const OfficerMasterList = () => {
                     <StyleTableCell>
                       <Typography fontWeight={500}>
                         {row.officer_name}
+                      </Typography>
+                    </StyleTableCell>
+
+                    <StyleTableCell>
+                      <Typography fontWeight={500}>
+                        {row.designation}
+                      </Typography>
+                    </StyleTableCell>
+
+                    <StyleTableCell>
+                      <Typography fontWeight={500}>
+                        {row.mobile_number}
+                      </Typography>
+                    </StyleTableCell>
+
+                    <StyleTableCell>
+                      <Typography fontWeight={500}>
+                        {row.approval_role}
+                      </Typography>
+                    </StyleTableCell>
+
+                    <StyleTableCell>
+                      <Typography fontWeight={500}>
+                        {row.status === "active" ? "Active" : "Inactive"}
                       </Typography>
                     </StyleTableCell>
 

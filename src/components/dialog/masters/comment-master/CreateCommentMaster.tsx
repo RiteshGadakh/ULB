@@ -17,6 +17,7 @@ import { RootState } from "@redux/store";
 import { showSnackbar } from "@redux/reducer/snackbarMessageSlice";
 import { setModuleRefresh } from "@redux/reducer/refreshSlice";
 import { closeDialog } from "@redux/reducer/dialogSlice";
+import { CommentMasterCreateService, CommentMasterUpdateService } from "@utils/services/master.service";
 
 // --- Common Premium Styles ---
 const MasterTextFieldStyles = {
@@ -60,7 +61,7 @@ const labelStyles = {
 };
 
 
-const CreateComment = () => {
+const CreateCommentMaster = () => {
     const dispatch = useDispatch();
     const dialogPayload = useSelector((state: RootState) => state.dialog.payload);
 
@@ -77,28 +78,29 @@ const CreateComment = () => {
             checklist_type: Yup.string().required("Checklist Type is required"),
         }),
         onSubmit: async (values) => {
-            dispatch(showSnackbar({
-                type: "success",
-                message: isUpdate ? "Comment updated successfully" : "Comment saved successfully",
-            }));
-            dispatch(setModuleRefresh({ moduleName: "CommentRefresh", refresh: true }));
-            dispatch(closeDialog());
+            const payload = {
+                ...(dialogPayload?.id && { id: dialogPayload.id }),
+                comment_name: values.comment_name,
+                checklist_type: values.checklist_type,
+            };
+
+            let res;
+            if (dialogPayload?.id) {
+                res = await CommentMasterUpdateService(payload);
+            } else {
+                res = await CommentMasterCreateService(payload);
+            }
+
+            if (res?.code === 200) {
+                dispatch(showSnackbar({ type: "success", message: res?.message || "Comment added successfully", }));
+                dispatch(setModuleRefresh({ moduleName: "CommentRefresh", refresh: true }));
+                dispatch(closeDialog());
+            } else {
+                dispatch(showSnackbar({ type: "error", message: res?.message || "Failed to save Comment", }));
+            }
         },
     });
 
-    // create API
-    // onSubmit: async (values) => {
-    //   const payload = {
-    //     ...(dialogPayload?.id && { id: dialogPayload.id }),
-    //     position: values.position,
-    //   };
-
-    //   let res;
-    //   if (dialogPayload?.id) {
-    //     res = await PositionUpdateService(payload);
-    //   } else {
-    //     res = await PositionStoreService(payload);
-    //   }
 
     return (
         <GlobalDialogContent
@@ -160,4 +162,4 @@ const CreateComment = () => {
     );
 };
 
-export default CreateComment;
+export default CreateCommentMaster;
