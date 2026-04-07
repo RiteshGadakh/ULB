@@ -12,6 +12,8 @@ const CreateContractorMaster = lazy(() => import("./masters/contractor-master/Cr
 const CreateFixedAsset = lazy(() => import("./masters/fix-assets-master/CreateFixAssetesMaster"));
 const CreateManpowerMaster = lazy(() => import("./masters/man-power-master/CreateManpowerApprovalMaster"));
 const CreateGrantMaster = lazy(() => import("./masters/gant-register/CreateGantRegister"));
+const CreateActsRulesMaster = lazy(() => import("./masters/acts-rules-master/CreateActsRulesMaster"));
+
 
 const MapDialogComponents: Record<string, React.LazyExoticComponent<React.FC<any>>> = {
      PhotoViewer, 
@@ -28,6 +30,7 @@ const MapDialogComponents: Record<string, React.LazyExoticComponent<React.FC<any
     CreateFixedAsset,
     CreateManpowerMaster,
     CreateGrantMaster,
+    CreateActsRulesMaster,
 
 
 };

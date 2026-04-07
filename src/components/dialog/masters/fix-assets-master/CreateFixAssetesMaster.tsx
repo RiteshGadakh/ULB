@@ -191,7 +191,7 @@ const CreateFixedAsset = () => {
                                 getOptionLabel={(option) => option.dep_name || ""}
                                 value={department?.find((item: any) => item.value === formik.values.department_id) || null}
                                 onChange={(event, newValue) => {
-                                    formik.setFieldValue("department_id", newValue ? newValue.ulb_id : "");
+                                    formik.setFieldValue("department_id", newValue ? newValue.id : "");
                                 }}
                                 renderInput={(params) => (
                                     <TextField

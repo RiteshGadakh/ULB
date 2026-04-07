@@ -52,6 +52,9 @@ export const CreateManpowerApprovalMasterService = (payload: any, isUpdate: bool
 export const GrantRegisterListService = (payload: any) => handlePostRequest<any>('/master/grant-register/listing', payload, ULB_PATNA_API_SERVER_URL);
 export const CreateGrantRegisterMasterService = (payload: any, isUpdate: boolean) => handlePostRequest( isUpdate ? "/master/grant-register/update" : "/master/grant-register/create", payload, ULB_PATNA_API_SERVER_URL, { headers: { "Content-Type": "multipart/form-data", }, });
 
+export const ActsRulesListService = (payload: any) => handlePostRequest<any>('/master/acts-rules-pwd-sor/listing', payload, ULB_PATNA_API_SERVER_URL);
+export const CreateActsRulesMasterService = (payload: any, isUpdate: boolean) => handlePostRequest( isUpdate ? "/master/acts-rules-pwd-sor/update" : "/master/acts-rules-pwd-sor/create", payload, ULB_PATNA_API_SERVER_URL, { headers: { "Content-Type": "multipart/form-data", }, });
+
 
 
 

@@ -169,14 +169,13 @@ const FileUploadBox = ({
                         )}
                     </Box>
                 )}
-
-                {/* ERROR */}
-                {formik.touched[field] && formik.errors[field] && (
+            </Box>
+            {/* ERROR */}
+            {formik.touched[field] && formik.errors[field] && (
                     <Typography color="error" variant="caption">
                         {formik.errors[field]}
                     </Typography>
                 )}
-            </Box>
         </Box>
     );
 };
