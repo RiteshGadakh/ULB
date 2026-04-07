@@ -8,6 +8,10 @@ const DeleteDialog = lazy(() => import("./component/GlobalDeleteDailog"));
 const CreateOfficer = lazy(()=> import ("./masters/officer-master/CreateOfficer"))
 const CreateCommentMaster = lazy(()=> import ("./masters/comment-master/CreateCommentMaster"))
 const CreateVehicalMaster = lazy(() => import("./masters/vehical-master/CreateVehicalMaster"));
+const CreateContractorMaster = lazy(() => import("./masters/contractor-master/CreateContractorMaster"));
+const CreateFixedAsset = lazy(() => import("./masters/fix-assets-master/CreateFixAssetesMaster"));
+const CreateManpowerMaster = lazy(() => import("./masters/man-power-master/CreateManpowerApprovalMaster"));
+const CreateGrantMaster = lazy(() => import("./masters/gant-register/CreateGantRegister"));
 
 const MapDialogComponents: Record<string, React.LazyExoticComponent<React.FC<any>>> = {
      PhotoViewer, 
@@ -19,6 +23,13 @@ const MapDialogComponents: Record<string, React.LazyExoticComponent<React.FC<any
     CreateOfficer,
     CreateCommentMaster,
     CreateVehicalMaster,
+
+    CreateContractorMaster,
+    CreateFixedAsset,
+    CreateManpowerMaster,
+    CreateGrantMaster,
+
+
 };
 
 export default MapDialogComponents;
