@@ -9,6 +9,7 @@ import MastersRoute from './MasterRoute';
 const Error404 = lazy(() => import('@pages/error/Error404'))
 
 const AdminDahboardPage = lazy(() => import('@pages/admin/dashboard'))
+const ChecklistMaster = lazy(() => import('@pages/admin/checklist'))
 
 
 const AdminRoute = () => {
@@ -21,6 +22,9 @@ const AdminRoute = () => {
 
                     {/* Master Route */}
                     <Route path={NAVIGATE_MASTER.MASTERS + "/*"} element={<MastersRoute />}/>
+
+                    {/* Checklist Route */}
+                    <Route path={NAVIGATE_ADMIN.CHECKLIST} element={<ChecklistMaster/>} />
                     
                 </Routes>
             </AdminLayout>

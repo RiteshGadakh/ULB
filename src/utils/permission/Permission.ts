@@ -19,7 +19,7 @@ export const PermissionUsingRole: PermissionType = {
                 url: NAVIGATE_ADMIN_PAGE.DASHBOARD_PAGE,
                 menu_order: 0,
                 is_navigation: 1,
-                icon: "DashboardOutlined",
+                icon: "Dashboard",
                 permissions: ["view-dashboard"],
                 sub_menus: null
             },
@@ -35,20 +35,18 @@ export const PermissionUsingRole: PermissionType = {
                 permissions: ["view-master"],
                 sub_menus: null,
             },
-        ],
-        "sidemenu": [
             {
                 id: 1,
-                name: "Master",
+                name: "CheckList",
                 menu_id: 0,
-                slug: "master",
-                url: NAVIGATE_MASTER_PAGE.MASTER_PAGE,
+                slug: "checklist",
+                url: NAVIGATE_ADMIN_PAGE.CHECKLIST_PAGE,
                 menu_order: 0,
                 is_navigation: 1,
-                icon: "Settings",
-                permissions: ["view-master"],
+                icon: "Checklist",
+                permissions: ["view-checklist"],
                 sub_menus: null,
             },
-        ]
+        ],
     },
 };

@@ -9,6 +9,6 @@ export const DeleteItemService = async (endpoint: string, payload: any) => { ret
 
 
 export const OfficerMasterListService = (payload: any) => handlePostRequest<any>('/master/officer/list', payload, ULB_PATNA_API_SERVER_URL);
-export const CreateUpdateOfficerMasterService = (payload: OfficerFormValues, isUpdate: boolean) => handlePostRequest<any>(isUpdate ? "/master/officer/update" : '/master/officer/create', payload, ULB_PATNA_API_SERVER_URL);
+export const CreateUpdateOfficerMasterService = (payload: any, isUpdate: boolean) => handlePostRequest<any>(isUpdate ? "/master/officer/update" : '/master/officer/create', payload, ULB_PATNA_API_SERVER_URL);
 
 

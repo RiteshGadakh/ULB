@@ -1,9 +1,9 @@
 
 
 import {
-    HolidayVillageOutlined, DashboardOutlined, PeopleAltOutlined, InsertDriveFileOutlined, FormatListBulletedOutlined, Settings, PeopleOutline
+    HolidayVillageOutlined, Dashboard, PeopleAltOutlined, InsertDriveFileOutlined, FormatListBulletedOutlined, Settings, PeopleOutline, Checklist
 } from '@mui/icons-material';
 
 export const Icons = {
-    HolidayVillageOutlined, DashboardOutlined, PeopleAltOutlined, InsertDriveFileOutlined, FormatListBulletedOutlined, Settings, PeopleOutline
+    HolidayVillageOutlined, Dashboard, PeopleAltOutlined, InsertDriveFileOutlined, FormatListBulletedOutlined, Settings, PeopleOutline, Checklist
 }

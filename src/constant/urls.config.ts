@@ -17,6 +17,7 @@ export const ERROR = {
 
 export const NAVIGATE_ADMIN = {
     DASHBOARD: '/dashboard',
+    CHECKLIST: '/cheklist',
 
   
 } as const;
@@ -51,6 +52,8 @@ export const NAVIGATE_MASTER_PAGE = {
 export const NAVIGATE_ADMIN_PAGE = {
 
     DASHBOARD_PAGE: `${USER_TYPE.admin}${NAVIGATE_ADMIN.DASHBOARD}`,
+    CHECKLIST_PAGE: `${USER_TYPE.admin}${NAVIGATE_ADMIN.CHECKLIST}`,
+
     
 } as const;
 
@@ -58,6 +61,7 @@ export const UserTypeWisePagesConfig: Record<keyof typeof USER_TYPE, string[]> =
     admin: [
         
         NAVIGATE_ADMIN_PAGE.DASHBOARD_PAGE,
+        NAVIGATE_ADMIN_PAGE.CHECKLIST_PAGE,
 
         // MASTER PAGE
         NAVIGATE_MASTER_PAGE.MASTER_PAGE,
