@@ -42,7 +42,7 @@ const MASTER_CARDS = [
         tag: "38 Vehicles",
         tagColor: "#64748b",
         gradient: "linear-gradient(135deg, #fbbf24 0%, #d97706 100%)", // Amber Gradient
-        path: "/masters/vehicles",
+        path: `/admin${NAVIGATE_MASTER.MASTERS}${NAVIGATE_MASTER.VEHICAL_MASTER}`,
     },
     {
         id: "panel-assets",
@@ -56,13 +56,23 @@ const MASTER_CARDS = [
     },
     {
         id: "panel-water",
-        title: "Water Tanks & Pumps",
+        title: "Water Tanks",
         icon: "💧",
-        description: "OHTs, pump codes, maintenance",
+        description: "OHTs, maintenance",
         tag: "2 Frequent Repairs",
         tagColor: "#ef4444",
         gradient: "linear-gradient(135deg, #f472b6 0%, #db2777 100%)", // Pink Gradient
         path: "/masters/water-pumps",
+    },
+    {
+        id: "panel-pump",
+        title: "Pumps",
+        icon: "🔩",
+        description: "Pump details, codes, and maintenance tracking",
+        tag: "Active Pumps",
+        tagColor: "#0ea5e9",
+        gradient: "linear-gradient(135deg, #38bdf8 0%, #0284c7 100%)",
+        path: `/admin${NAVIGATE_MASTER.MASTERS}${NAVIGATE_MASTER.WATERTANK_MASTER}`,
     },
     {
         id: "panel-grants",
@@ -75,6 +85,17 @@ const MASTER_CARDS = [
         path: "/masters/grants",
         fullWidth: false,
     },
+    {
+        id: "panel-comments",
+        title: "Comment Master",
+        icon: "📝",
+        description: "Create, manage, and monitor all system comments and remarks in one place",
+        tag: "9 Active Comments",
+        tagColor: "#10b981",
+        gradient: "linear-gradient(135deg, #34d399 0%, #059669 100%)",
+        path: `/admin${NAVIGATE_MASTER.MASTERS}${NAVIGATE_MASTER.COMMENTS_MASTER}`,
+        fullWidth: false,
+    }
 ];
 const MasterCards = () => {
     const navigate = useNavigate();
