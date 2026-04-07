@@ -62,17 +62,17 @@ const MASTER_CARDS = [
         tag: "2 Frequent Repairs",
         tagColor: "#ef4444",
         gradient: "linear-gradient(135deg, #f472b6 0%, #db2777 100%)", // Pink Gradient
-        path: "/masters/water-pumps",
+        path: `/admin${NAVIGATE_MASTER.MASTERS}${NAVIGATE_MASTER.WATERTANK_MASTER}`,
     },
     {
         id: "panel-pump",
-        title: "Pumps",
+        title: "Power Pumps",
         icon: "🔩",
         description: "Pump details, codes, and maintenance tracking",
         tag: "Active Pumps",
         tagColor: "#0ea5e9",
         gradient: "linear-gradient(135deg, #38bdf8 0%, #0284c7 100%)",
-        path: `/admin${NAVIGATE_MASTER.MASTERS}${NAVIGATE_MASTER.WATERTANK_MASTER}`,
+        path: `/admin${NAVIGATE_MASTER.MASTERS}${NAVIGATE_MASTER.POWERPUMP_MASTER}`,
     },
     {
         id: "panel-grants",

@@ -132,7 +132,7 @@ const PumpMasterList = () => {
         dialogType: "DeleteDialog",
         title: `Delete ${row.pump_name}`,
         payload: {
-          endpoint: "masters/power-pump/delete",
+          endpoint: "master/power-pump/delete",
           requestData: { id: row.id },
           successMessage: "Power Pump deleted successfully",
           refreshModule: "PowerPumpRefresh",

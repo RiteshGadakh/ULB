@@ -137,7 +137,7 @@ const WaterTankList = () => {
     dispatch(
       openDialog({
         title: "Add Water Tank",
-        dialogType: "CreateWaterTank",
+        dialogType: "CreateWaterTankMaster",
         size: "sm",
       })
     );
@@ -147,7 +147,7 @@ const WaterTankList = () => {
     dispatch(
       openDialog({
         title: "Edit Water Tank",
-        dialogType: "CreateWaterTank",
+        dialogType: "CreateWaterTankMaster",
         size: "sm",
         payload: row,
       })

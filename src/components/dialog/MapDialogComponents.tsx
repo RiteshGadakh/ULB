@@ -1,3 +1,4 @@
+import { Create } from "@mui/icons-material";
 import { lazy } from "react";
 
 const PhotoViewer = lazy(() => import("./component/common-dailog/PhotoViewer"));
@@ -8,6 +9,9 @@ const DeleteDialog = lazy(() => import("./component/GlobalDeleteDailog"));
 const CreateOfficer = lazy(()=> import ("./masters/officer-master/CreateOfficer"))
 const CreateCommentMaster = lazy(()=> import ("./masters/comment-master/CreateCommentMaster"))
 const CreateVehicalMaster = lazy(() => import("./masters/vehical-master/CreateVehicalMaster"));
+const CreateWaterTankMaster = lazy(() => import("./masters/watertank-master/CreateWaterTankMaster"));
+const CreatePowerPump = lazy(() => import("./masters/powerpump-master/CreatePowerPumpMaster"));
+
 
 const MapDialogComponents: Record<string, React.LazyExoticComponent<React.FC<any>>> = {
      PhotoViewer, 
@@ -19,6 +23,8 @@ const MapDialogComponents: Record<string, React.LazyExoticComponent<React.FC<any
     CreateOfficer,
     CreateCommentMaster,
     CreateVehicalMaster,
+    CreateWaterTankMaster,
+    CreatePowerPump
 };
 
 export default MapDialogComponents;
