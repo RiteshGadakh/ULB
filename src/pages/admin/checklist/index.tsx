@@ -1,12 +1,10 @@
-import { useDispatch, useSelector } from "react-redux";
 import { useFormik, FieldArray, FormikProvider } from "formik";
 import * as Yup from "yup";
-import React from "react";
+import React, { useState } from "react";
 
 import {
     TextField,
     Button,
-    Stack,
     CircularProgress,
     Grid,
     FormLabel,
@@ -17,16 +15,33 @@ import {
     Typography,
     Divider,
     IconButton,
+    Card,
+    Table,
+    TableBody,
+    TableRow,
+    TableCell,
+    TableHead,
+    TableContainer,
+    Paper,
+    Stepper,
+    Step,
+    StepLabel,
+    StepButton,
 } from "@mui/material";
-import { Add, RemoveCircleOutline, Save } from "@mui/icons-material";
-
-import { RootState } from "@redux/store";
+import {
+    Add,
+    RemoveCircleOutline,
+    Save,
+    ArrowBack,
+    ArrowForward,
+    CheckCircleOutline,
+    DescriptionOutlined,
+} from "@mui/icons-material";
+import { useDispatch } from "react-redux";
 import { showSnackbar } from "@redux/reducer/snackbarMessageSlice";
-import { setModuleRefresh } from "@redux/reducer/refreshSlice";
-import { closeDialog } from "@redux/reducer/dialogSlice";
-import { CreateUpdateOfficerMasterService } from "@utils/services/master.service";
 import { MasterTextFieldStyles, labelStyles } from "@constant/commonFunction";
-import GlobalDrawerContent from "@components/drawer/GlobalDrawerContent";
+import PageContent from "@components/common/page/PageContent";
+import PageHead from "@components/common/page/PageHead";
 
 // ========== INTERFACES ==========
 export interface PaymentDeduction {
@@ -36,6 +51,20 @@ export interface PaymentDeduction {
     remark: string;
 }
 
+export interface VerificationItem {
+    response: string;
+    remark: string;
+}
+
+export interface BillEntry {
+    bill_type: string;
+    note_sheet_no: string;
+    bill_amount: number | string;
+    gross_payment: number | string;
+    deduction: number | string;
+    net_payment: number | string;
+}
+
 export interface PreviousComment {
     comment_of_previous_payment_id: number | string;
     response: string;
@@ -43,116 +72,213 @@ export interface PreviousComment {
 }
 
 export interface PaymentChecklistFormValues {
+    // Basic Details
     name_of_ulb: string;
     month: string;
     financial_year: string;
-    contractor_sheet_no: string;
-    contractor_sheet_date: string;
+    note_sheet_no: string;
+    note_sheet_date: string;
+    prepared_by: string;
     department: string;
     work_file_no: string;
+
+    // Work Details
     name_of_work: string;
     estimated_amount: number | string;
+    estimated_amount_prepared_by: string;
+
+    // Technical Approval
     technical_approval_no: string;
     technical_approval_date: string;
     technical_approval_rs: number | string;
-    technical_approval_id: number | string;
+    technical_approval_name: string;
     technical_approval_designation: string;
     technical_approval_remark: string;
+
+    // Admin Approval
     admin_approval_no: string;
     admin_approval_date: string;
     admin_approval_rs: number | string;
-    admin_approval_id: number | string;
+    admin_approval_name: string;
     admin_approval_designation: string;
     admin_approval_remark: string;
+
+    // Tender Details
     tender_published_name: string;
     tender_published_date: string;
     newspaper_level: string;
     no_of_participants: number | string;
+
+    // Contractor Details
     contractor_name: string;
     contractor_class: string;
     pan_no: string;
     tin_no: string;
     reason_for_selection: string;
+
+    // Tender Committee Approval
     committee_approval_no: string;
     committee_approval_date: string;
     committee_approval_rs: number | string;
-    headed_by: number | string;
+    headed_by: string;
     emd_no: string;
     emd_date: string;
     emd_rs: number | string;
+
+    // Agreement
     agreement_no: string;
     agreement_date: string;
     agreement_rs: number | string;
-    percentage_below: number | string;
     percentage_above: number | string;
+    percentage_below: number | string;
+
+    // Work Order
     work_order_no: string;
     work_order_date: string;
     work_order_rs: number | string;
+
+    // Performance Guarantee
     performance_guarantee_amt: number | string;
     performance_guarantee_date: string;
     bank_name: string;
     fdr_no: string;
-    date_of_commencement_amt: string;
+
+    // Work Progress
+    date_of_commencement_wo: string;
     layout: string;
     completion_schedule: string;
     completion_actual: string;
     extended_date: string;
+    extended_reason: string;
     penal_provision_agreement: string;
+
+    // Measurement Book
     mb_no: string;
     mb_page: number | string;
+
+    // Budget
     budget_availability_no: string;
     budget_availability_date: string;
     budget_availability_rs: number | string;
     scheme_name: string;
     remaining_balance_in_scheme: number | string;
-    previous_payment_details: string;
-    bill_type: string;
+
+    // Bill Details
     bill_no: string;
-    bill_amount: number | string;
-    gross_payment: number | string;
-    deduction: number | string;
-    net_payment: number | string;
+    bill_type: string;
+    previous_payment_details: string;
+    bill_entries: BillEntry[];
+
+    // Comment on Previous Payment
+    comment_on_previous_payment: string;
+
+    // Verification Checklist
+    verification_items: VerificationItem[];
+
+    // Deduction
+    gross_amount_incl_taxes: number | string;
+    gst_amount: number | string;
+    gross_amount_excl_gst: number | string;
+    deduction_security_deposit_rate: number | string;
+    deduction_security_deposit_amount: number | string;
+    deduction_performance_deposit_rate: number | string;
+    deduction_performance_deposit_amount: number | string;
+    deduction_royalty_rate: number | string;
+    deduction_royalty_amount: number | string;
+    deduction_income_tax_rate: number | string;
+    deduction_income_tax_amount: number | string;
+    deduction_gst_tds_rate: number | string;
+    deduction_gst_tds_amount: number | string;
+    deduction_labor_welfare_rate: number | string;
+    deduction_labor_welfare_amount: number | string;
+    deduction_penalty_rate: number | string;
+    deduction_penalty_amount: number | string;
+    deduction_recovery_advance_rate: number | string;
+    deduction_recovery_advance_amount: number | string;
+    deduction_recovery_material_rate: number | string;
+    deduction_recovery_material_amount: number | string;
+    deduction_under_over_payment_rate: number | string;
+    deduction_under_over_payment_amount: number | string;
+    difference_agreement_invoice: number | string;
+    net_amount_payable: number | string;
+    add_gst_amount: number | string;
+    net_amount_eligible: number | string;
+
+    // Books of Accounts
+    books_mb_rectified: boolean;
+    books_memo_mode: boolean;
+    books_cheque_register: boolean;
+    books_cash_book: boolean;
+    books_grant_register: boolean;
+    books_work_file: boolean;
+    books_budget_control: boolean;
+
+    // Documents from Contractor
+    docs_quality_test: boolean;
+    docs_work_completion: boolean;
+    docs_mining_clearance: boolean;
+    docs_photographs: boolean;
+
+    // Bill Tracking
     date_of_bill_received: string;
-    date_of_bill_received_form: string;
+    date_of_bill_received_from: string;
     date_of_bill_forwarded: string;
     date_of_bill_forwarded_to: string;
     result: string;
     reason: string;
     auditor_sign: boolean;
     major_clause_note_sheet: string;
-    created_by: number | string;
-    estimated_amount_prepared_by: number | string;
-    payment_deduction: PaymentDeduction[];
-    previous_comment: PreviousComment[];
 }
 
 // ========== OPTIONS ==========
 const Options = {
-    departmentOptions: [
-        "Engineering",
-        "Administration",
-        "Finance",
-        "Health",
-        "Sanitation",
-    ],
-    approvalAuthorityOptions: [
-        "Financial Approval",
-        "Technical Approval",
-        "Accounts",
-        "None",
-    ],
+    departmentOptions: ["Engineering", "Administration", "Finance", "Health", "Sanitation"],
+    newspaperLevelOptions: ["District", "State", "National"],
     billTypeOptions: ["First Bill", "Running Bill", "Final Bill", "Advance Bill"],
-    resultOptions: ["Approved", "Rejected", "Pending", "Under Review"],
+    resultOptions: ["Pass", "Return", "Reject"],
+    contractorClassOptions: ["Class A", "Class B", "Class C", "Class D"],
 };
+
+// ========== VERIFICATION CHECKLIST ITEMS ==========
+const VERIFICATION_ITEMS = [
+    "Whether measurement book & bill signed by the Sub-engineer of ULB",
+    "Whether measurement book & bill signed by the Assistant-eng of ULB",
+    "Whether measurement book & bill signed by the Executive-eng of ULB",
+    "Whether measurement book signed by the Contractor",
+    "Please check detailed calculation of MB with Sanctioned Estimate, If mistakes found",
+    "Whether revised claim is less than actual amount, then proceed with revised value",
+    "If revised claim is more than actual amount, return it to concerned engineer",
+    "Prepare Calculation in Prescribed Calculation Sheet",
+    "Whether Above/Below quoted in bid is added and deducted from bill amount",
+    "Compare gross amount as approved in Voucher from excel sheet",
+    "Gross amount approved by Sub Engineer",
+    "Same amount approved by Assistant Engineer",
+    "Same amount approved by Executive Engineer",
+    "Same Amount forwarded by Commissioner/CMO",
+    "Received by DC(f) and forwarded to Accounts officer",
+];
+
+// ========== STEP LABELS ==========
+const STEPS = [
+    "Basic & Work Details",
+    "Approvals",
+    "Tender & Contractor",
+    "Agreement & Work Order",
+    "Progress & Budget",
+    "Billing & Payments",
+    "Verification Checklist",
+    "Deductions",
+    "Books & Documents",
+];
 
 // ========== SECTION HEADER COMPONENT ==========
 const SectionHeader = ({ title }: { title: string }) => (
     <Grid size={{ xs: 12 }}>
         <Box sx={{ mb: 1, mt: 2 }}>
-            <Typography variant="h6" sx={{ fontWeight: 600, color: "#1F2937", fontSize: "1rem" }}>
+            <Typography variant="h6" sx={{ fontWeight: 700, color: "#1e293b", fontSize: "1.05rem" }}>
                 {title}
             </Typography>
-            <Divider sx={{ mt: 0.5, borderColor: "#E5E7EB" }} />
+            <Divider sx={{ mt: 0.5, borderColor: "#e2e8f0" }} />
         </Box>
     </Grid>
 );
@@ -160,1729 +286,1222 @@ const SectionHeader = ({ title }: { title: string }) => (
 // ========== MAIN COMPONENT ==========
 const PaymentChecklistForm = () => {
     const dispatch = useDispatch();
-    const dialogPayload = useSelector((state: RootState) => state.dialog.payload);
-    const isUpdate = !!dialogPayload?.id;
+    const [activeStep, setActiveStep] = useState(0);
 
-    // ========== FORMIK SETUP ==========
     const formik = useFormik<PaymentChecklistFormValues>({
         enableReinitialize: true,
         initialValues: {
-            name_of_ulb: dialogPayload?.name_of_ulb || "",
-            month: dialogPayload?.month || "",
-            financial_year: dialogPayload?.financial_year || "",
-            contractor_sheet_no: dialogPayload?.contractor_sheet_no || "",
-            contractor_sheet_date: dialogPayload?.contractor_sheet_date || "",
-            department: dialogPayload?.department || "",
-            work_file_no: dialogPayload?.work_file_no || "",
-            name_of_work: dialogPayload?.name_of_work || "",
-            estimated_amount: dialogPayload?.estimated_amount || "",
-            technical_approval_no: dialogPayload?.technical_approval_no || "",
-            technical_approval_date: dialogPayload?.technical_approval_date || "",
-            technical_approval_rs: dialogPayload?.technical_approval_rs || "",
-            technical_approval_id: dialogPayload?.technical_approval_id || "",
-            technical_approval_designation: dialogPayload?.technical_approval_designation || "",
-            technical_approval_remark: dialogPayload?.technical_approval_remark || "",
-            admin_approval_no: dialogPayload?.admin_approval_no || "",
-            admin_approval_date: dialogPayload?.admin_approval_date || "",
-            admin_approval_rs: dialogPayload?.admin_approval_rs || "",
-            admin_approval_id: dialogPayload?.admin_approval_id || "",
-            admin_approval_designation: dialogPayload?.admin_approval_designation || "",
-            admin_approval_remark: dialogPayload?.admin_approval_remark || "",
-            tender_published_name: dialogPayload?.tender_published_name || "",
-            tender_published_date: dialogPayload?.tender_published_date || "",
-            newspaper_level: dialogPayload?.newspaper_level || "",
-            no_of_participants: dialogPayload?.no_of_participants || "",
-            contractor_name: dialogPayload?.contractor_name || "",
-            contractor_class: dialogPayload?.contractor_class || "",
-            pan_no: dialogPayload?.pan_no || "",
-            tin_no: dialogPayload?.tin_no || "",
-            reason_for_selection: dialogPayload?.reason_for_selection || "",
-            committee_approval_no: dialogPayload?.committee_approval_no || "",
-            committee_approval_date: dialogPayload?.committee_approval_date || "",
-            committee_approval_rs: dialogPayload?.committee_approval_rs || "",
-            headed_by: dialogPayload?.headed_by || "",
-            emd_no: dialogPayload?.emd_no || "",
-            emd_date: dialogPayload?.emd_date || "",
-            emd_rs: dialogPayload?.emd_rs || "",
-            agreement_no: dialogPayload?.agreement_no || "",
-            agreement_date: dialogPayload?.agreement_date || "",
-            agreement_rs: dialogPayload?.agreement_rs || "",
-            percentage_below: dialogPayload?.percentage_below || "",
-            percentage_above: dialogPayload?.percentage_above || "",
-            work_order_no: dialogPayload?.work_order_no || "",
-            work_order_date: dialogPayload?.work_order_date || "",
-            work_order_rs: dialogPayload?.work_order_rs || "",
-            performance_guarantee_amt: dialogPayload?.performance_guarantee_amt || "",
-            performance_guarantee_date: dialogPayload?.performance_guarantee_date || "",
-            bank_name: dialogPayload?.bank_name || "",
-            fdr_no: dialogPayload?.fdr_no || "",
-            date_of_commencement_amt: dialogPayload?.date_of_commencement_amt || "",
-            layout: dialogPayload?.layout || "",
-            completion_schedule: dialogPayload?.completion_schedule || "",
-            completion_actual: dialogPayload?.completion_actual || "",
-            extended_date: dialogPayload?.extended_date || "",
-            penal_provision_agreement: dialogPayload?.penal_provision_agreement || "",
-            mb_no: dialogPayload?.mb_no || "",
-            mb_page: dialogPayload?.mb_page || "",
-            budget_availability_no: dialogPayload?.budget_availability_no || "",
-            budget_availability_date: dialogPayload?.budget_availability_date || "",
-            budget_availability_rs: dialogPayload?.budget_availability_rs || "",
-            scheme_name: dialogPayload?.scheme_name || "",
-            remaining_balance_in_scheme: dialogPayload?.remaining_balance_in_scheme || "",
-            previous_payment_details: dialogPayload?.previous_payment_details || "",
-            bill_type: dialogPayload?.bill_type || "",
-            bill_no: dialogPayload?.bill_no || "",
-            bill_amount: dialogPayload?.bill_amount || "",
-            gross_payment: dialogPayload?.gross_payment || "",
-            deduction: dialogPayload?.deduction || "",
-            net_payment: dialogPayload?.net_payment || "",
-            date_of_bill_received: dialogPayload?.date_of_bill_received || "",
-            date_of_bill_received_form: dialogPayload?.date_of_bill_received_form || "",
-            date_of_bill_forwarded: dialogPayload?.date_of_bill_forwarded || "",
-            date_of_bill_forwarded_to: dialogPayload?.date_of_bill_forwarded_to || "",
-            result: dialogPayload?.result || "",
-            reason: dialogPayload?.reason || "",
-            auditor_sign: dialogPayload?.auditor_sign || false,
-            major_clause_note_sheet: dialogPayload?.major_clause_note_sheet || "",
-            created_by: dialogPayload?.created_by || "",
-            estimated_amount_prepared_by: dialogPayload?.estimated_amount_prepared_by || "",
-            payment_deduction: dialogPayload?.payment_deduction || [
-                { head: "", rate: "", amount: "", remark: "" },
+            name_of_ulb: "",
+            month: "",
+            financial_year: "",
+            note_sheet_no: "",
+            note_sheet_date: "",
+            prepared_by: "",
+            department: "",
+            work_file_no: "",
+            name_of_work: "",
+            estimated_amount: "",
+            estimated_amount_prepared_by: "",
+            technical_approval_no: "",
+            technical_approval_date: "",
+            technical_approval_rs: "",
+            technical_approval_name: "",
+            technical_approval_designation: "",
+            technical_approval_remark: "",
+            admin_approval_no: "",
+            admin_approval_date: "",
+            admin_approval_rs: "",
+            admin_approval_name: "",
+            admin_approval_designation: "",
+            admin_approval_remark: "",
+            tender_published_name: "",
+            tender_published_date: "",
+            newspaper_level: "",
+            no_of_participants: "",
+            contractor_name: "",
+            contractor_class: "",
+            pan_no: "",
+            tin_no: "",
+            reason_for_selection: "",
+            committee_approval_no: "",
+            committee_approval_date: "",
+            committee_approval_rs: "",
+            headed_by: "",
+            emd_no: "",
+            emd_date: "",
+            emd_rs: "",
+            agreement_no: "",
+            agreement_date: "",
+            agreement_rs: "",
+            percentage_above: "",
+            percentage_below: "",
+            work_order_no: "",
+            work_order_date: "",
+            work_order_rs: "",
+            performance_guarantee_amt: "",
+            performance_guarantee_date: "",
+            bank_name: "",
+            fdr_no: "",
+            date_of_commencement_wo: "",
+            layout: "",
+            completion_schedule: "",
+            completion_actual: "",
+            extended_date: "",
+            extended_reason: "",
+            penal_provision_agreement: "",
+            mb_no: "",
+            mb_page: "",
+            budget_availability_no: "",
+            budget_availability_date: "",
+            budget_availability_rs: "",
+            scheme_name: "",
+            remaining_balance_in_scheme: "",
+            bill_no: "",
+            bill_type: "",
+            previous_payment_details: "",
+            bill_entries: [
+                { bill_type: "", note_sheet_no: "", bill_amount: "", gross_payment: "", deduction: "", net_payment: "" },
             ],
-            previous_comment: dialogPayload?.previous_comment || [
-                { comment_of_previous_payment_id: "", response: "", remark: "" },
-            ],
+            comment_on_previous_payment: "",
+            verification_items: VERIFICATION_ITEMS.map(() => ({ response: "", remark: "" })),
+            gross_amount_incl_taxes: "",
+            gst_amount: "",
+            gross_amount_excl_gst: "",
+            deduction_security_deposit_rate: 5,
+            deduction_security_deposit_amount: "",
+            deduction_performance_deposit_rate: "",
+            deduction_performance_deposit_amount: "",
+            deduction_royalty_rate: "",
+            deduction_royalty_amount: "",
+            deduction_income_tax_rate: "",
+            deduction_income_tax_amount: "",
+            deduction_gst_tds_rate: "",
+            deduction_gst_tds_amount: "",
+            deduction_labor_welfare_rate: "",
+            deduction_labor_welfare_amount: "",
+            deduction_penalty_rate: "",
+            deduction_penalty_amount: "",
+            deduction_recovery_advance_rate: "",
+            deduction_recovery_advance_amount: "",
+            deduction_recovery_material_rate: "",
+            deduction_recovery_material_amount: "",
+            deduction_under_over_payment_rate: "",
+            deduction_under_over_payment_amount: "",
+            difference_agreement_invoice: "",
+            net_amount_payable: "",
+            add_gst_amount: "",
+            net_amount_eligible: "",
+            books_mb_rectified: false,
+            books_memo_mode: false,
+            books_cheque_register: false,
+            books_cash_book: false,
+            books_grant_register: false,
+            books_work_file: false,
+            books_budget_control: false,
+            docs_quality_test: false,
+            docs_work_completion: false,
+            docs_mining_clearance: false,
+            docs_photographs: false,
+            date_of_bill_received: "",
+            date_of_bill_received_from: "",
+            date_of_bill_forwarded: "",
+            date_of_bill_forwarded_to: "",
+            result: "",
+            reason: "",
+            auditor_sign: false,
+            major_clause_note_sheet: "",
         },
         validationSchema: Yup.object({
             name_of_ulb: Yup.string().required("Required"),
             month: Yup.string().required("Required"),
             financial_year: Yup.string().required("Required"),
-            contractor_sheet_no: Yup.string().required("Required"),
-            contractor_sheet_date: Yup.string().required("Required"),
             department: Yup.string().required("Required"),
-            work_file_no: Yup.string().required("Required"),
             name_of_work: Yup.string().required("Required"),
             estimated_amount: Yup.number().typeError("Must be a number").required("Required"),
-            technical_approval_no: Yup.string().required("Required"),
-            technical_approval_date: Yup.string().required("Required"),
-            technical_approval_rs: Yup.number().typeError("Must be a number").required("Required"),
-            technical_approval_id: Yup.number().typeError("Must be a number").required("Required"),
-            technical_approval_designation: Yup.string().required("Required"),
-            technical_approval_remark: Yup.string().required("Required"),
-            admin_approval_no: Yup.string().required("Required"),
-            admin_approval_date: Yup.string().required("Required"),
-            admin_approval_rs: Yup.number().typeError("Must be a number").required("Required"),
-            admin_approval_id: Yup.number().typeError("Must be a number").required("Required"),
-            admin_approval_designation: Yup.string().required("Required"),
-            admin_approval_remark: Yup.string().required("Required"),
-            tender_published_name: Yup.string().required("Required"),
-            tender_published_date: Yup.string().required("Required"),
-            newspaper_level: Yup.string().required("Required"),
-            no_of_participants: Yup.number().typeError("Must be a number").required("Required"),
-            contractor_name: Yup.string().required("Required"),
-            contractor_class: Yup.string().required("Required"),
-            pan_no: Yup.string()
-                .matches(/^[A-Z]{5}[0-9]{4}[A-Z]$/, "Invalid PAN format (e.g. ABCDE1234F)")
-                .required("PAN is required"),
-            tin_no: Yup.string().required("Required"),
-            reason_for_selection: Yup.string().required("Required"),
-            committee_approval_no: Yup.string().required("Required"),
-            committee_approval_date: Yup.string().required("Required"),
-            committee_approval_rs: Yup.number().typeError("Must be a number").required("Required"),
-            headed_by: Yup.number().typeError("Must be a number").required("Required"),
-            emd_no: Yup.string().required("Required"),
-            emd_date: Yup.string().required("Required"),
-            emd_rs: Yup.number().typeError("Must be a number").required("Required"),
-            agreement_no: Yup.string().required("Required"),
-            agreement_date: Yup.string().required("Required"),
-            agreement_rs: Yup.number().typeError("Must be a number").required("Required"),
-            percentage_below: Yup.number().typeError("Must be a number").required("Required"),
-            percentage_above: Yup.number().typeError("Must be a number").required("Required"),
-            work_order_no: Yup.string().required("Required"),
-            work_order_date: Yup.string().required("Required"),
-            work_order_rs: Yup.number().typeError("Must be a number").required("Required"),
-            performance_guarantee_amt: Yup.number().typeError("Must be a number").required("Required"),
-            performance_guarantee_date: Yup.string().required("Required"),
-            bank_name: Yup.string().required("Required"),
-            fdr_no: Yup.string().required("Required"),
-            date_of_commencement_amt: Yup.string().required("Required"),
-            layout: Yup.string().required("Required"),
-            completion_schedule: Yup.string().required("Required"),
-            completion_actual: Yup.string().required("Required"),
-            extended_date: Yup.string().required("Required"),
-            penal_provision_agreement: Yup.string().required("Required"),
-            mb_no: Yup.string().required("Required"),
-            mb_page: Yup.number().typeError("Must be a number").required("Required"),
-            budget_availability_no: Yup.string().required("Required"),
-            budget_availability_date: Yup.string().required("Required"),
-            budget_availability_rs: Yup.number().typeError("Must be a number").required("Required"),
-            scheme_name: Yup.string().required("Required"),
-            remaining_balance_in_scheme: Yup.number().typeError("Must be a number").required("Required"),
-            previous_payment_details: Yup.string().required("Required"),
-            bill_type: Yup.string().required("Required"),
-            bill_no: Yup.string().required("Required"),
-            bill_amount: Yup.number().typeError("Must be a number").required("Required"),
-            gross_payment: Yup.number().typeError("Must be a number").required("Required"),
-            deduction: Yup.number().typeError("Must be a number").required("Required"),
-            net_payment: Yup.number().typeError("Must be a number").required("Required"),
-            date_of_bill_received: Yup.string().required("Required"),
-            date_of_bill_received_form: Yup.string().required("Required"),
-            date_of_bill_forwarded: Yup.string().required("Required"),
-            date_of_bill_forwarded_to: Yup.string().required("Required"),
-            result: Yup.string().required("Required"),
-            reason: Yup.string().required("Required"),
-            auditor_sign: Yup.boolean().required("Required"),
-            major_clause_note_sheet: Yup.string().required("Required"),
-            created_by: Yup.number().typeError("Must be a number").required("Required"),
-            estimated_amount_prepared_by: Yup.number().typeError("Must be a number").required("Required"),
-            payment_deduction: Yup.array().of(
-                Yup.object({
-                    head: Yup.string().required("Required"),
-                    rate: Yup.number().typeError("Must be a number").required("Required"),
-                    amount: Yup.number().typeError("Must be a number").required("Required"),
-                    remark: Yup.string().required("Required"),
-                })
-            ),
-            previous_comment: Yup.array().of(
-                Yup.object({
-                    comment_of_previous_payment_id: Yup.string()
-                        .matches(/^\d+$/, "Must be a number")
-                        .required("Required"),
-                    response: Yup.string().required("Required"),
-                    remark: Yup.string().required("Required"),
-                })
-            ),
         }),
         onSubmit: async (values) => {
-            const formdata = new FormData();
-
-            // Basic Details
-            formdata.append("name_of_ulb", values.name_of_ulb);
-            formdata.append("month", values.month);
-            formdata.append("financial_year", values.financial_year);
-            formdata.append("contractor_sheet_no", values.contractor_sheet_no);
-            formdata.append("contractor_sheet_date", values.contractor_sheet_date);
-            formdata.append("department", String(values.department));
-
-            // Work Details
-            formdata.append("work_file_no", values.work_file_no);
-            formdata.append("name_of_work", values.name_of_work);
-            formdata.append("estimated_amount", String(values.estimated_amount));
-
-            // Technical Approval
-            formdata.append("technical_approval_no", values.technical_approval_no);
-            formdata.append("technical_approval_date", values.technical_approval_date);
-            formdata.append("technical_approval_rs", String(values.technical_approval_rs));
-            formdata.append("technical_approval_id", String(values.technical_approval_id));
-            formdata.append("technical_approval_designation", values.technical_approval_designation);
-            formdata.append("technical_approval_remark", values.technical_approval_remark);
-
-            // Admin Approval
-            formdata.append("admin_approval_no", values.admin_approval_no);
-            formdata.append("admin_approval_date", values.admin_approval_date);
-            formdata.append("admin_approval_rs", String(values.admin_approval_rs));
-            formdata.append("admin_approval_id", String(values.admin_approval_id));
-            formdata.append("admin_approval_designation", values.admin_approval_designation);
-            formdata.append("admin_approval_remark", values.admin_approval_remark);
-
-            // Tender
-            formdata.append("tender_published_name", values.tender_published_name);
-            formdata.append("tender_published_date", values.tender_published_date);
-            formdata.append("newspaper_level", values.newspaper_level);
-            formdata.append("no_of_participants", String(values.no_of_participants));
-
-            // Contractor
-            formdata.append("contractor_name", values.contractor_name);
-            formdata.append("contractor_class", values.contractor_class);
-            formdata.append("pan_no", values.pan_no);
-            formdata.append("tin_no", values.tin_no);
-            formdata.append("reason_for_selection", values.reason_for_selection);
-
-            // Committee
-            formdata.append("committee_approval_no", values.committee_approval_no);
-            formdata.append("committee_approval_date", values.committee_approval_date);
-            formdata.append("committee_approval_rs", String(values.committee_approval_rs));
-            formdata.append("headed_by", String(values.headed_by));
-
-            // EMD
-            formdata.append("emd_no", values.emd_no);
-            formdata.append("emd_date", values.emd_date);
-            formdata.append("emd_rs", String(values.emd_rs));
-
-            // Agreement
-            formdata.append("agreement_no", values.agreement_no);
-            formdata.append("agreement_date", values.agreement_date);
-            formdata.append("agreement_rs", String(values.agreement_rs));
-
-            // Percentage
-            formdata.append("percentage_below", String(values.percentage_below));
-            formdata.append("percentage_above", String(values.percentage_above));
-
-            // Work Order
-            formdata.append("work_order_no", values.work_order_no);
-            formdata.append("work_order_date", values.work_order_date);
-            formdata.append("work_order_rs", String(values.work_order_rs));
-
-            // Performance
-            formdata.append("performance_guarantee_amt", String(values.performance_guarantee_amt));
-            formdata.append("performance_guarantee_date", values.performance_guarantee_date);
-
-            // Bank
-            formdata.append("bank_name", values.bank_name);
-            formdata.append("fdr_no", values.fdr_no);
-
-            // Work Progress
-            formdata.append("date_of_commencement_amt", values.date_of_commencement_amt);
-            formdata.append("layout", values.layout);
-            formdata.append("completion_schedule", values.completion_schedule);
-            formdata.append("completion_actual", values.completion_actual);
-            formdata.append("extended_date", values.extended_date);
-            formdata.append("penal_provision_agreement", values.penal_provision_agreement);
-
-            // MB & Budget
-            formdata.append("mb_no", values.mb_no);
-            formdata.append("mb_page", String(values.mb_page));
-            formdata.append("budget_availability_no", values.budget_availability_no);
-            formdata.append("budget_availability_date", values.budget_availability_date);
-            formdata.append("budget_availability_rs", String(values.budget_availability_rs));
-            formdata.append("scheme_name", values.scheme_name);
-            formdata.append("remaining_balance_in_scheme", String(values.remaining_balance_in_scheme));
-
-            // Billing
-            formdata.append("previous_payment_details", values.previous_payment_details);
-            formdata.append("bill_type", values.bill_type);
-            formdata.append("bill_no", values.bill_no);
-            formdata.append("bill_amount", String(values.bill_amount));
-            formdata.append("gross_payment", String(values.gross_payment));
-            formdata.append("deduction", String(values.deduction));
-            formdata.append("net_payment", String(values.net_payment));
-
-            // Bill Tracking
-            formdata.append("date_of_bill_received", values.date_of_bill_received);
-            formdata.append("date_of_bill_received_form", values.date_of_bill_received_form);
-            formdata.append("date_of_bill_forwarded", values.date_of_bill_forwarded);
-            formdata.append("date_of_bill_forwarded_to", values.date_of_bill_forwarded_to);
-
-            // Result
-            formdata.append("result", values.result);
-            formdata.append("reason", values.reason);
-
-            // Auditor & Misc
-            formdata.append("auditor_sign", values.auditor_sign ? "true" : "false");
-            formdata.append("major_clause_note_sheet", values.major_clause_note_sheet);
-            formdata.append("created_by", String(values.created_by));
-            formdata.append("estimated_amount_prepared_by", String(values.estimated_amount_prepared_by));
-
-            // Payment Deduction Array
-            values.payment_deduction.forEach((item, index) => {
-                formdata.append(`payment_deduction[${index}][head]`, item.head);
-                formdata.append(`payment_deduction[${index}][rate]`, String(item.rate));
-                formdata.append(`payment_deduction[${index}][amount]`, String(item.amount));
-                formdata.append(`payment_deduction[${index}][remark]`, item.remark);
-            });
-
-            // Previous Comment Array
-            values.previous_comment.forEach((item, index) => {
-                formdata.append(
-                    `previous_comment[${index}][comment_of_previous_payment_id]`,
-                    String(item.comment_of_previous_payment_id)
-                );
-                formdata.append(`previous_comment[${index}][response]`, item.response);
-                formdata.append(`previous_comment[${index}][remark]`, item.remark);
-            });
-
-            const { code, message } = await CreateUpdateOfficerMasterService(formdata, isUpdate);
-
-            if (code === 200) {
-                dispatch(
-                    showSnackbar({
-                        type: "success",
-                        message: message || (isUpdate ? "Updated successfully" : "Saved successfully"),
-                    })
-                );
-                dispatch(setModuleRefresh({ moduleName: "OfficerRefresh", refresh: true }));
-                dispatch(closeDialog());
-            } else {
-                dispatch(
-                    showSnackbar({
-                        type: "error",
-                        message: message || "Failed to save. Please try again.",
-                    })
-                );
+            try {
+                console.log("Form values:", values);
+                dispatch(showSnackbar({ type: "success", message: "Checklist saved successfully" }));
+            } catch {
+                dispatch(showSnackbar({ type: "error", message: "Failed to save checklist" }));
             }
         },
     });
 
-    return (
-        <FormikProvider value={formik}>
-            <GlobalDrawerContent
-                drawerBody={
-                    <form onSubmit={formik.handleSubmit}>
-                        <Stack spacing={2} sx={{ p: 1 }}>
-                            <Grid container spacing={2}>
-                                {/* ========== BASIC DETAILS ========== */}
-                                <SectionHeader title="Basic Details" />
+    const handleNext = () => setActiveStep((prev) => Math.min(prev + 1, STEPS.length - 1));
+    const handleBack = () => setActiveStep((prev) => Math.max(prev - 1, 0));
 
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>ULB Name *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter ULB Name"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("name_of_ulb")}
-                                        error={formik.touched.name_of_ulb && Boolean(formik.errors.name_of_ulb)}
-                                        helperText={formik.touched.name_of_ulb && (formik.errors.name_of_ulb as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
+    // ========== RENDER STEP CONTENT ==========
+    const renderStepContent = (step: number) => {
+        switch (step) {
+            case 0:
+                return renderBasicAndWorkDetails();
+            case 1:
+                return renderApprovals();
+            case 2:
+                return renderTenderAndContractor();
+            case 3:
+                return renderAgreementAndWorkOrder();
+            case 4:
+                return renderProgressAndBudget();
+            case 5:
+                return renderBillingAndPayments();
+            case 6:
+                return renderVerificationChecklist();
+            case 7:
+                return renderDeductions();
+            case 8:
+                return renderBooksAndDocuments();
+            default:
+                return null;
+        }
+    };
 
-                                <Grid size={{ xs: 12, md: 2.5 }}>
-                                    <FormLabel sx={labelStyles}>Department *</FormLabel>
-                                    <Autocomplete
-                                        options={Options.departmentOptions}
-                                        value={formik.values.department || ""}
-                                        onChange={(_, newValue) => formik.setFieldValue("department", newValue || "")}
-                                        renderInput={(params) => (
-                                            <TextField
-                                                {...params}
-                                                placeholder="Select Department"
-                                                size="small"
-                                                error={formik.touched.department && Boolean(formik.errors.department)}
-                                                helperText={formik.touched.department && (formik.errors.department as string)}
-                                                sx={MasterTextFieldStyles}
-                                            />
-                                        )}
-                                    />
-                                </Grid>
+    // ========== STEP 0: BASIC & WORK DETAILS ==========
+    const renderBasicAndWorkDetails = () => (
+        <Grid container spacing={2}>
+            <SectionHeader title="Basic Details" />
 
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Name of ULB *</FormLabel>
+                <TextField
+                    placeholder="Enter ULB Name"
+                    fullWidth size="small"
+                    {...formik.getFieldProps("name_of_ulb")}
+                    error={formik.touched.name_of_ulb && Boolean(formik.errors.name_of_ulb)}
+                    helperText={formik.touched.name_of_ulb && formik.errors.name_of_ulb}
+                    sx={MasterTextFieldStyles}
+                />
+            </Grid>
+
+            <Grid size={{ xs: 12, md: 2 }}>
+                <FormLabel sx={labelStyles}>Month *</FormLabel>
+                <TextField
+                    placeholder="e.g., January"
+                    fullWidth size="small"
+                    {...formik.getFieldProps("month")}
+                    error={formik.touched.month && Boolean(formik.errors.month)}
+                    helperText={formik.touched.month && formik.errors.month}
+                    sx={MasterTextFieldStyles}
+                />
+            </Grid>
+
+            <Grid size={{ xs: 12, md: 2 }}>
+                <FormLabel sx={labelStyles}>Financial Year *</FormLabel>
+                <TextField
+                    placeholder="2025-26"
+                    fullWidth size="small"
+                    {...formik.getFieldProps("financial_year")}
+                    error={formik.touched.financial_year && Boolean(formik.errors.financial_year)}
+                    helperText={formik.touched.financial_year && formik.errors.financial_year}
+                    sx={MasterTextFieldStyles}
+                />
+            </Grid>
+
+            <Grid size={{ xs: 12, md: 2.5 }}>
+                <FormLabel sx={labelStyles}>Note Sheet No.</FormLabel>
+                <TextField
+                    placeholder="Enter Note Sheet No"
+                    fullWidth size="small"
+                    {...formik.getFieldProps("note_sheet_no")}
+                    sx={MasterTextFieldStyles}
+                />
+            </Grid>
+
+            <Grid size={{ xs: 12, md: 2.5 }}>
+                <FormLabel sx={labelStyles}>Note Sheet Date</FormLabel>
+                <TextField
+                    type="date" fullWidth size="small"
+                    {...formik.getFieldProps("note_sheet_date")}
+                    sx={MasterTextFieldStyles}
+                    InputLabelProps={{ shrink: true }}
+                />
+            </Grid>
+
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Prepared By</FormLabel>
+                <TextField
+                    placeholder="Enter Name"
+                    fullWidth size="small"
+                    {...formik.getFieldProps("prepared_by")}
+                    sx={MasterTextFieldStyles}
+                />
+            </Grid>
+
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Zone / Department *</FormLabel>
+                <Autocomplete
+                    options={Options.departmentOptions}
+                    value={formik.values.department || ""}
+                    onChange={(_, val) => formik.setFieldValue("department", val || "")}
+                    renderInput={(params) => (
+                        <TextField
+                            {...params} placeholder="Select Department" size="small"
+                            error={formik.touched.department && Boolean(formik.errors.department)}
+                            helperText={formik.touched.department && formik.errors.department}
+                            sx={MasterTextFieldStyles}
+                        />
+                    )}
+                />
+            </Grid>
+
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Work File No.</FormLabel>
+                <TextField
+                    placeholder="Enter File No"
+                    fullWidth size="small"
+                    {...formik.getFieldProps("work_file_no")}
+                    sx={MasterTextFieldStyles}
+                />
+            </Grid>
+
+            <SectionHeader title="Work Details" />
+
+            <Grid size={{ xs: 12, md: 6 }}>
+                <FormLabel sx={labelStyles}>Name of Work *</FormLabel>
+                <TextField
+                    placeholder="Enter Work Name"
+                    fullWidth size="small"
+                    {...formik.getFieldProps("name_of_work")}
+                    error={formik.touched.name_of_work && Boolean(formik.errors.name_of_work)}
+                    helperText={formik.touched.name_of_work && formik.errors.name_of_work}
+                    sx={MasterTextFieldStyles}
+                />
+            </Grid>
+
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Estimated Amount (Rs.) *</FormLabel>
+                <TextField
+                    placeholder="Enter Amount"
+                    fullWidth size="small" type="number"
+                    {...formik.getFieldProps("estimated_amount")}
+                    error={formik.touched.estimated_amount && Boolean(formik.errors.estimated_amount)}
+                    helperText={formik.touched.estimated_amount && formik.errors.estimated_amount}
+                    sx={MasterTextFieldStyles}
+                />
+            </Grid>
+
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Prepared By</FormLabel>
+                <TextField
+                    placeholder="Enter Name"
+                    fullWidth size="small"
+                    {...formik.getFieldProps("estimated_amount_prepared_by")}
+                    sx={MasterTextFieldStyles}
+                />
+            </Grid>
+        </Grid>
+    );
+
+    // ========== STEP 1: APPROVALS ==========
+    const renderApprovals = () => (
+        <Grid container spacing={2}>
+            <SectionHeader title="Technical Approval" />
+
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Approval No.</FormLabel>
+                <TextField placeholder="Enter No." fullWidth size="small"
+                    {...formik.getFieldProps("technical_approval_no")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 2.5 }}>
+                <FormLabel sx={labelStyles}>Date</FormLabel>
+                <TextField type="date" fullWidth size="small"
+                    {...formik.getFieldProps("technical_approval_date")} sx={MasterTextFieldStyles}
+                    InputLabelProps={{ shrink: true }} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 2.5 }}>
+                <FormLabel sx={labelStyles}>Value (Rs.)</FormLabel>
+                <TextField placeholder="Enter Amount" fullWidth size="small" type="number"
+                    {...formik.getFieldProps("technical_approval_rs")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 2 }}>
+                <FormLabel sx={labelStyles}>Approved By (Name)</FormLabel>
+                <TextField placeholder="Name" fullWidth size="small"
+                    {...formik.getFieldProps("technical_approval_name")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 2 }}>
+                <FormLabel sx={labelStyles}>Designation</FormLabel>
+                <TextField placeholder="Designation" fullWidth size="small"
+                    {...formik.getFieldProps("technical_approval_designation")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12 }}>
+                <FormLabel sx={labelStyles}>Remark</FormLabel>
+                <TextField placeholder="Enter Remark" fullWidth size="small" multiline rows={2}
+                    {...formik.getFieldProps("technical_approval_remark")} sx={MasterTextFieldStyles} />
+            </Grid>
+
+            <SectionHeader title="Admin Approval" />
+
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Approval No.</FormLabel>
+                <TextField placeholder="Enter No." fullWidth size="small"
+                    {...formik.getFieldProps("admin_approval_no")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 2.5 }}>
+                <FormLabel sx={labelStyles}>Date</FormLabel>
+                <TextField type="date" fullWidth size="small"
+                    {...formik.getFieldProps("admin_approval_date")} sx={MasterTextFieldStyles}
+                    InputLabelProps={{ shrink: true }} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 2.5 }}>
+                <FormLabel sx={labelStyles}>Value (Rs.)</FormLabel>
+                <TextField placeholder="Enter Amount" fullWidth size="small" type="number"
+                    {...formik.getFieldProps("admin_approval_rs")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 2 }}>
+                <FormLabel sx={labelStyles}>Approved By (Name)</FormLabel>
+                <TextField placeholder="Name" fullWidth size="small"
+                    {...formik.getFieldProps("admin_approval_name")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 2 }}>
+                <FormLabel sx={labelStyles}>Designation</FormLabel>
+                <TextField placeholder="Designation" fullWidth size="small"
+                    {...formik.getFieldProps("admin_approval_designation")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12 }}>
+                <FormLabel sx={labelStyles}>Remark</FormLabel>
+                <TextField placeholder="Enter Remark" fullWidth size="small" multiline rows={2}
+                    {...formik.getFieldProps("admin_approval_remark")} sx={MasterTextFieldStyles} />
+            </Grid>
+        </Grid>
+    );
+
+    // ========== STEP 2: TENDER & CONTRACTOR ==========
+    const renderTenderAndContractor = () => (
+        <Grid container spacing={2}>
+            <SectionHeader title="Tender Published In" />
+
+            <Grid size={{ xs: 12, md: 4 }}>
+                <FormLabel sx={labelStyles}>Newspaper Name</FormLabel>
+                <TextField placeholder="Enter Name" fullWidth size="small"
+                    {...formik.getFieldProps("tender_published_name")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Date</FormLabel>
+                <TextField type="date" fullWidth size="small"
+                    {...formik.getFieldProps("tender_published_date")} sx={MasterTextFieldStyles}
+                    InputLabelProps={{ shrink: true }} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Newspaper Level</FormLabel>
+                <Autocomplete
+                    options={Options.newspaperLevelOptions}
+                    value={formik.values.newspaper_level || ""}
+                    onChange={(_, val) => formik.setFieldValue("newspaper_level", val || "")}
+                    renderInput={(params) => (
+                        <TextField {...params} placeholder="Select Level" size="small" sx={MasterTextFieldStyles} />
+                    )}
+                />
+            </Grid>
+            <Grid size={{ xs: 12, md: 2 }}>
+                <FormLabel sx={labelStyles}>No. of Participants</FormLabel>
+                <TextField placeholder="Count" fullWidth size="small" type="number"
+                    {...formik.getFieldProps("no_of_participants")} sx={MasterTextFieldStyles} />
+            </Grid>
+
+            <SectionHeader title="Selected Contractor" />
+
+            <Grid size={{ xs: 12, md: 4 }}>
+                <FormLabel sx={labelStyles}>Contractor Name</FormLabel>
+                <TextField placeholder="Enter Name" fullWidth size="small"
+                    {...formik.getFieldProps("contractor_name")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 2 }}>
+                <FormLabel sx={labelStyles}>Class</FormLabel>
+                <Autocomplete
+                    options={Options.contractorClassOptions}
+                    value={formik.values.contractor_class || ""}
+                    onChange={(_, val) => formik.setFieldValue("contractor_class", val || "")}
+                    renderInput={(params) => (
+                        <TextField {...params} placeholder="Select" size="small" sx={MasterTextFieldStyles} />
+                    )}
+                />
+            </Grid>
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>PAN No.</FormLabel>
+                <TextField placeholder="ABCDE1234F" fullWidth size="small"
+                    {...formik.getFieldProps("pan_no")} sx={MasterTextFieldStyles}
+                    inputProps={{ style: { textTransform: "uppercase" } }} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>TIN No.</FormLabel>
+                <TextField placeholder="Enter TIN" fullWidth size="small"
+                    {...formik.getFieldProps("tin_no")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12 }}>
+                <FormLabel sx={labelStyles}>Reason for Selection</FormLabel>
+                <TextField placeholder="Enter Reason" fullWidth size="small" multiline rows={2}
+                    {...formik.getFieldProps("reason_for_selection")} sx={MasterTextFieldStyles} />
+            </Grid>
+
+            <SectionHeader title="Tender Committee Approval" />
+
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Approval No.</FormLabel>
+                <TextField placeholder="Enter No." fullWidth size="small"
+                    {...formik.getFieldProps("committee_approval_no")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 2.5 }}>
+                <FormLabel sx={labelStyles}>Date</FormLabel>
+                <TextField type="date" fullWidth size="small"
+                    {...formik.getFieldProps("committee_approval_date")} sx={MasterTextFieldStyles}
+                    InputLabelProps={{ shrink: true }} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 2.5 }}>
+                <FormLabel sx={labelStyles}>Value (Rs.)</FormLabel>
+                <TextField placeholder="Amount" fullWidth size="small" type="number"
+                    {...formik.getFieldProps("committee_approval_rs")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 4 }}>
+                <FormLabel sx={labelStyles}>Headed By</FormLabel>
+                <TextField placeholder="Enter Name" fullWidth size="small"
+                    {...formik.getFieldProps("headed_by")} sx={MasterTextFieldStyles} />
+            </Grid>
+
+            <SectionHeader title="EMD Details" />
+
+            <Grid size={{ xs: 12, md: 4 }}>
+                <FormLabel sx={labelStyles}>EMD No.</FormLabel>
+                <TextField placeholder="Enter No." fullWidth size="small"
+                    {...formik.getFieldProps("emd_no")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 4 }}>
+                <FormLabel sx={labelStyles}>Date</FormLabel>
+                <TextField type="date" fullWidth size="small"
+                    {...formik.getFieldProps("emd_date")} sx={MasterTextFieldStyles}
+                    InputLabelProps={{ shrink: true }} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 4 }}>
+                <FormLabel sx={labelStyles}>Amount (Rs.)</FormLabel>
+                <TextField placeholder="Amount" fullWidth size="small" type="number"
+                    {...formik.getFieldProps("emd_rs")} sx={MasterTextFieldStyles} />
+            </Grid>
+        </Grid>
+    );
+
+    // ========== STEP 3: AGREEMENT & WORK ORDER ==========
+    const renderAgreementAndWorkOrder = () => (
+        <Grid container spacing={2}>
+            <SectionHeader title="Agreement" />
+
+            <Grid size={{ xs: 12, md: 4 }}>
+                <FormLabel sx={labelStyles}>Agreement No.</FormLabel>
+                <TextField placeholder="Enter No." fullWidth size="small"
+                    {...formik.getFieldProps("agreement_no")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 4 }}>
+                <FormLabel sx={labelStyles}>Date</FormLabel>
+                <TextField type="date" fullWidth size="small"
+                    {...formik.getFieldProps("agreement_date")} sx={MasterTextFieldStyles}
+                    InputLabelProps={{ shrink: true }} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 4 }}>
+                <FormLabel sx={labelStyles}>Value (Rs.)</FormLabel>
+                <TextField placeholder="Amount" fullWidth size="small" type="number"
+                    {...formik.getFieldProps("agreement_rs")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 6 }}>
+                <FormLabel sx={labelStyles}>Percentage Above from SOR</FormLabel>
+                <TextField placeholder="%" fullWidth size="small" type="number"
+                    {...formik.getFieldProps("percentage_above")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 6 }}>
+                <FormLabel sx={labelStyles}>Percentage Below from SOR</FormLabel>
+                <TextField placeholder="%" fullWidth size="small" type="number"
+                    {...formik.getFieldProps("percentage_below")} sx={MasterTextFieldStyles} />
+            </Grid>
+
+            <SectionHeader title="Work Order" />
+
+            <Grid size={{ xs: 12, md: 4 }}>
+                <FormLabel sx={labelStyles}>Work Order No.</FormLabel>
+                <TextField placeholder="Enter No." fullWidth size="small"
+                    {...formik.getFieldProps("work_order_no")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 4 }}>
+                <FormLabel sx={labelStyles}>Date</FormLabel>
+                <TextField type="date" fullWidth size="small"
+                    {...formik.getFieldProps("work_order_date")} sx={MasterTextFieldStyles}
+                    InputLabelProps={{ shrink: true }} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 4 }}>
+                <FormLabel sx={labelStyles}>Value (Rs.)</FormLabel>
+                <TextField placeholder="Amount" fullWidth size="small" type="number"
+                    {...formik.getFieldProps("work_order_rs")} sx={MasterTextFieldStyles} />
+            </Grid>
+
+            <SectionHeader title="Performance Guarantee" />
+
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Amount (Rs.)</FormLabel>
+                <TextField placeholder="Amount" fullWidth size="small" type="number"
+                    {...formik.getFieldProps("performance_guarantee_amt")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Date</FormLabel>
+                <TextField type="date" fullWidth size="small"
+                    {...formik.getFieldProps("performance_guarantee_date")} sx={MasterTextFieldStyles}
+                    InputLabelProps={{ shrink: true }} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Bank Name</FormLabel>
+                <TextField placeholder="Enter Bank" fullWidth size="small"
+                    {...formik.getFieldProps("bank_name")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>FDR No.</FormLabel>
+                <TextField placeholder="Enter FDR No" fullWidth size="small"
+                    {...formik.getFieldProps("fdr_no")} sx={MasterTextFieldStyles} />
+            </Grid>
+        </Grid>
+    );
+
+    // ========== STEP 4: PROGRESS & BUDGET ==========
+    const renderProgressAndBudget = () => (
+        <Grid container spacing={2}>
+            <SectionHeader title="Work Progress & Completion" />
+
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Date of Commencement (As per WO)</FormLabel>
+                <TextField type="date" fullWidth size="small"
+                    {...formik.getFieldProps("date_of_commencement_wo")} sx={MasterTextFieldStyles}
+                    InputLabelProps={{ shrink: true }} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Layout</FormLabel>
+                <TextField placeholder="Enter Layout" fullWidth size="small"
+                    {...formik.getFieldProps("layout")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Completion Schedule</FormLabel>
+                <TextField type="date" fullWidth size="small"
+                    {...formik.getFieldProps("completion_schedule")} sx={MasterTextFieldStyles}
+                    InputLabelProps={{ shrink: true }} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Completion Actual</FormLabel>
+                <TextField type="date" fullWidth size="small"
+                    {...formik.getFieldProps("completion_actual")} sx={MasterTextFieldStyles}
+                    InputLabelProps={{ shrink: true }} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 4 }}>
+                <FormLabel sx={labelStyles}>Extended Date of Completion</FormLabel>
+                <TextField type="date" fullWidth size="small"
+                    {...formik.getFieldProps("extended_date")} sx={MasterTextFieldStyles}
+                    InputLabelProps={{ shrink: true }} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 4 }}>
+                <FormLabel sx={labelStyles}>Reason for Extension</FormLabel>
+                <TextField placeholder="Enter Reason" fullWidth size="small"
+                    {...formik.getFieldProps("extended_reason")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 4 }}>
+                <FormLabel sx={labelStyles}>Penal Provision as per Agreement</FormLabel>
+                <TextField placeholder="Enter Provision" fullWidth size="small"
+                    {...formik.getFieldProps("penal_provision_agreement")} sx={MasterTextFieldStyles} />
+            </Grid>
+
+            <SectionHeader title="Measurement Book" />
+
+            <Grid size={{ xs: 12, md: 6 }}>
+                <FormLabel sx={labelStyles}>MB No.</FormLabel>
+                <TextField placeholder="Enter MB No" fullWidth size="small"
+                    {...formik.getFieldProps("mb_no")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 6 }}>
+                <FormLabel sx={labelStyles}>Page No.</FormLabel>
+                <TextField placeholder="Enter Page No" fullWidth size="small" type="number"
+                    {...formik.getFieldProps("mb_page")} sx={MasterTextFieldStyles} />
+            </Grid>
+
+            <SectionHeader title="Budget Availability" />
+
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Letter No.</FormLabel>
+                <TextField placeholder="Enter No." fullWidth size="small"
+                    {...formik.getFieldProps("budget_availability_no")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Date</FormLabel>
+                <TextField type="date" fullWidth size="small"
+                    {...formik.getFieldProps("budget_availability_date")} sx={MasterTextFieldStyles}
+                    InputLabelProps={{ shrink: true }} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Amount (Rs.)</FormLabel>
+                <TextField placeholder="Amount" fullWidth size="small" type="number"
+                    {...formik.getFieldProps("budget_availability_rs")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Name of Scheme</FormLabel>
+                <TextField placeholder="Enter Scheme" fullWidth size="small"
+                    {...formik.getFieldProps("scheme_name")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Remaining Balance in Scheme (Rs.)</FormLabel>
+                <TextField placeholder="Amount" fullWidth size="small" type="number"
+                    {...formik.getFieldProps("remaining_balance_in_scheme")} sx={MasterTextFieldStyles} />
+            </Grid>
+        </Grid>
+    );
+
+    // ========== STEP 5: BILLING & PAYMENTS ==========
+    const renderBillingAndPayments = () => (
+        <Grid container spacing={2}>
+            <SectionHeader title="Bill Details" />
+
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Bill No. & Type</FormLabel>
+                <TextField placeholder="Enter Bill No" fullWidth size="small"
+                    {...formik.getFieldProps("bill_no")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Bill Type</FormLabel>
+                <Autocomplete
+                    options={Options.billTypeOptions}
+                    value={formik.values.bill_type || ""}
+                    onChange={(_, val) => formik.setFieldValue("bill_type", val || "")}
+                    renderInput={(params) => (
+                        <TextField {...params} placeholder="Select Type" size="small" sx={MasterTextFieldStyles} />
+                    )}
+                />
+            </Grid>
+            <Grid size={{ xs: 12, md: 6 }}>
+                <FormLabel sx={labelStyles}>Details of Previous Payment</FormLabel>
+                <TextField placeholder="Enter Details" fullWidth size="small"
+                    {...formik.getFieldProps("previous_payment_details")} sx={MasterTextFieldStyles} />
+            </Grid>
+
+            <SectionHeader title="Bill Entries (Bill Type / Note Sheet No / Bill Amount / Gross Payment / Deduction / Net Payment)" />
+
+            <FieldArray name="bill_entries">
+                {({ push, remove }) => (
+                    <>
+                        {formik.values.bill_entries.map((entry, index) => (
+                            <React.Fragment key={index}>
                                 <Grid size={{ xs: 12, md: 2 }}>
-                                    <FormLabel sx={labelStyles}>Month *</FormLabel>
-                                    <TextField
-                                        placeholder="e.g., January"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("month")}
-                                        error={formik.touched.month && Boolean(formik.errors.month)}
-                                        helperText={formik.touched.month && (formik.errors.month as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 2 }}>
-                                    <FormLabel sx={labelStyles}>Financial Year *</FormLabel>
-                                    <TextField
-                                        placeholder="2025-26"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("financial_year")}
-                                        error={formik.touched.financial_year && Boolean(formik.errors.financial_year)}
-                                        helperText={formik.touched.financial_year && (formik.errors.financial_year as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 2.5 }}>
-                                    <FormLabel sx={labelStyles}>Contractor Sheet No *</FormLabel>
-                                    <TextField
-                                        placeholder="CS-123"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("contractor_sheet_no")}
-                                        error={formik.touched.contractor_sheet_no && Boolean(formik.errors.contractor_sheet_no)}
-                                        helperText={formik.touched.contractor_sheet_no && (formik.errors.contractor_sheet_no as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 2.5 }}>
-                                    <FormLabel sx={labelStyles}>Sheet Date *</FormLabel>
-                                    <TextField
-                                        type="date"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("contractor_sheet_date")}
-                                        error={formik.touched.contractor_sheet_date && Boolean(formik.errors.contractor_sheet_date)}
-                                        helperText={formik.touched.contractor_sheet_date && (formik.errors.contractor_sheet_date as string)}
-                                        sx={MasterTextFieldStyles}
-                                        InputLabelProps={{ shrink: true }}
-                                    />
-                                </Grid>
-
-                                {/* ========== WORK DETAILS ========== */}
-                                <SectionHeader title="Work Details" />
-
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>Work File No *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter File No"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("work_file_no")}
-                                        error={formik.touched.work_file_no && Boolean(formik.errors.work_file_no)}
-                                        helperText={formik.touched.work_file_no && (formik.errors.work_file_no as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 6 }}>
-                                    <FormLabel sx={labelStyles}>Work Name *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Work Name"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("name_of_work")}
-                                        error={formik.touched.name_of_work && Boolean(formik.errors.name_of_work)}
-                                        helperText={formik.touched.name_of_work && (formik.errors.name_of_work as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>Estimated Amount (₹) *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Amount"
-                                        fullWidth
-                                        size="small"
-                                        type="number"
-                                        {...formik.getFieldProps("estimated_amount")}
-                                        error={formik.touched.estimated_amount && Boolean(formik.errors.estimated_amount)}
-                                        helperText={formik.touched.estimated_amount && (formik.errors.estimated_amount as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>Prepared By (User ID) *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter User ID"
-                                        fullWidth
-                                        size="small"
-                                        type="number"
-                                        {...formik.getFieldProps("estimated_amount_prepared_by")}
-                                        error={formik.touched.estimated_amount_prepared_by && Boolean(formik.errors.estimated_amount_prepared_by)}
-                                        helperText={formik.touched.estimated_amount_prepared_by && (formik.errors.estimated_amount_prepared_by as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                {/* ========== TECHNICAL APPROVAL ========== */}
-                                <SectionHeader title="Technical Approval" />
-
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>Approval No *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Approval No"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("technical_approval_no")}
-                                        error={formik.touched.technical_approval_no && Boolean(formik.errors.technical_approval_no)}
-                                        helperText={formik.touched.technical_approval_no && (formik.errors.technical_approval_no as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 2.5 }}>
-                                    <FormLabel sx={labelStyles}>Date *</FormLabel>
-                                    <TextField
-                                        type="date"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("technical_approval_date")}
-                                        error={formik.touched.technical_approval_date && Boolean(formik.errors.technical_approval_date)}
-                                        helperText={formik.touched.technical_approval_date && (formik.errors.technical_approval_date as string)}
-                                        sx={MasterTextFieldStyles}
-                                        InputLabelProps={{ shrink: true }}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 2.5 }}>
-                                    <FormLabel sx={labelStyles}>Amount (₹) *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Amount"
-                                        fullWidth
-                                        size="small"
-                                        type="number"
-                                        {...formik.getFieldProps("technical_approval_rs")}
-                                        error={formik.touched.technical_approval_rs && Boolean(formik.errors.technical_approval_rs)}
-                                        helperText={formik.touched.technical_approval_rs && (formik.errors.technical_approval_rs as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 2 }}>
-                                    <FormLabel sx={labelStyles}>ID *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter ID"
-                                        fullWidth
-                                        size="small"
-                                        type="number"
-                                        {...formik.getFieldProps("technical_approval_id")}
-                                        error={formik.touched.technical_approval_id && Boolean(formik.errors.technical_approval_id)}
-                                        helperText={formik.touched.technical_approval_id && (formik.errors.technical_approval_id as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>Designation *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Designation"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("technical_approval_designation")}
-                                        error={formik.touched.technical_approval_designation && Boolean(formik.errors.technical_approval_designation)}
-                                        helperText={formik.touched.technical_approval_designation && (formik.errors.technical_approval_designation as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 9 }}>
-                                    <FormLabel sx={labelStyles}>Remark *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Remark"
-                                        fullWidth
-                                        size="small"
-                                        multiline
-                                        rows={2}
-                                        {...formik.getFieldProps("technical_approval_remark")}
-                                        error={formik.touched.technical_approval_remark && Boolean(formik.errors.technical_approval_remark)}
-                                        helperText={formik.touched.technical_approval_remark && (formik.errors.technical_approval_remark as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                {/* ========== ADMIN APPROVAL ========== */}
-                                <SectionHeader title="Admin Approval" />
-
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>Approval No *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Approval No"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("admin_approval_no")}
-                                        error={formik.touched.admin_approval_no && Boolean(formik.errors.admin_approval_no)}
-                                        helperText={formik.touched.admin_approval_no && (formik.errors.admin_approval_no as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 2.5 }}>
-                                    <FormLabel sx={labelStyles}>Date *</FormLabel>
-                                    <TextField
-                                        type="date"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("admin_approval_date")}
-                                        error={formik.touched.admin_approval_date && Boolean(formik.errors.admin_approval_date)}
-                                        helperText={formik.touched.admin_approval_date && (formik.errors.admin_approval_date as string)}
-                                        sx={MasterTextFieldStyles}
-                                        InputLabelProps={{ shrink: true }}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 2.5 }}>
-                                    <FormLabel sx={labelStyles}>Amount (₹) *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Amount"
-                                        fullWidth
-                                        size="small"
-                                        type="number"
-                                        {...formik.getFieldProps("admin_approval_rs")}
-                                        error={formik.touched.admin_approval_rs && Boolean(formik.errors.admin_approval_rs)}
-                                        helperText={formik.touched.admin_approval_rs && (formik.errors.admin_approval_rs as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 2 }}>
-                                    <FormLabel sx={labelStyles}>ID *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter ID"
-                                        fullWidth
-                                        size="small"
-                                        type="number"
-                                        {...formik.getFieldProps("admin_approval_id")}
-                                        error={formik.touched.admin_approval_id && Boolean(formik.errors.admin_approval_id)}
-                                        helperText={formik.touched.admin_approval_id && (formik.errors.admin_approval_id as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 2 }}>
-                                    <FormLabel sx={labelStyles}>Designation *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Designation"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("admin_approval_designation")}
-                                        error={formik.touched.admin_approval_designation && Boolean(formik.errors.admin_approval_designation)}
-                                        helperText={formik.touched.admin_approval_designation && (formik.errors.admin_approval_designation as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12 }}>
-                                    <FormLabel sx={labelStyles}>Remark *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Remark"
-                                        fullWidth
-                                        size="small"
-                                        multiline
-                                        rows={2}
-                                        {...formik.getFieldProps("admin_approval_remark")}
-                                        error={formik.touched.admin_approval_remark && Boolean(formik.errors.admin_approval_remark)}
-                                        helperText={formik.touched.admin_approval_remark && (formik.errors.admin_approval_remark as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                {/* ========== TENDER DETAILS ========== */}
-                                <SectionHeader title="Tender Details" />
-
-                                <Grid size={{ xs: 12, md: 4 }}>
-                                    <FormLabel sx={labelStyles}>Tender Published Name *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Tender Name"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("tender_published_name")}
-                                        error={formik.touched.tender_published_name && Boolean(formik.errors.tender_published_name)}
-                                        helperText={formik.touched.tender_published_name && (formik.errors.tender_published_name as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>Published Date *</FormLabel>
-                                    <TextField
-                                        type="date"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("tender_published_date")}
-                                        error={formik.touched.tender_published_date && Boolean(formik.errors.tender_published_date)}
-                                        helperText={formik.touched.tender_published_date && (formik.errors.tender_published_date as string)}
-                                        sx={MasterTextFieldStyles}
-                                        InputLabelProps={{ shrink: true }}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>Newspaper Level *</FormLabel>
-                                    <TextField
-                                        placeholder="e.g., State / National"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("newspaper_level")}
-                                        error={formik.touched.newspaper_level && Boolean(formik.errors.newspaper_level)}
-                                        helperText={formik.touched.newspaper_level && (formik.errors.newspaper_level as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 2 }}>
-                                    <FormLabel sx={labelStyles}>No. of Participants *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Number"
-                                        fullWidth
-                                        size="small"
-                                        type="number"
-                                        {...formik.getFieldProps("no_of_participants")}
-                                        error={formik.touched.no_of_participants && Boolean(formik.errors.no_of_participants)}
-                                        helperText={formik.touched.no_of_participants && (formik.errors.no_of_participants as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                {/* ========== CONTRACTOR DETAILS ========== */}
-                                <SectionHeader title="Contractor Details" />
-
-                                <Grid size={{ xs: 12, md: 4 }}>
-                                    <FormLabel sx={labelStyles}>Contractor Name *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Contractor Name"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("contractor_name")}
-                                        error={formik.touched.contractor_name && Boolean(formik.errors.contractor_name)}
-                                        helperText={formik.touched.contractor_name && (formik.errors.contractor_name as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 2 }}>
-                                    <FormLabel sx={labelStyles}>Class *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Class"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("contractor_class")}
-                                        error={formik.touched.contractor_class && Boolean(formik.errors.contractor_class)}
-                                        helperText={formik.touched.contractor_class && (formik.errors.contractor_class as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>PAN No *</FormLabel>
-                                    <TextField
-                                        placeholder="ABCDE1234F"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("pan_no")}
-                                        error={formik.touched.pan_no && Boolean(formik.errors.pan_no)}
-                                        helperText={formik.touched.pan_no && (formik.errors.pan_no as string)}
-                                        sx={MasterTextFieldStyles}
-                                        inputProps={{ style: { textTransform: "uppercase" } }}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>TIN No *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter TIN No"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("tin_no")}
-                                        error={formik.touched.tin_no && Boolean(formik.errors.tin_no)}
-                                        helperText={formik.touched.tin_no && (formik.errors.tin_no as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12 }}>
-                                    <FormLabel sx={labelStyles}>Reason for Selection *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Reason"
-                                        fullWidth
-                                        size="small"
-                                        multiline
-                                        rows={2}
-                                        {...formik.getFieldProps("reason_for_selection")}
-                                        error={formik.touched.reason_for_selection && Boolean(formik.errors.reason_for_selection)}
-                                        helperText={formik.touched.reason_for_selection && (formik.errors.reason_for_selection as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                {/* ========== COMMITTEE APPROVAL ========== */}
-                                <SectionHeader title="Committee Approval" />
-
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>Approval No *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Approval No"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("committee_approval_no")}
-                                        error={formik.touched.committee_approval_no && Boolean(formik.errors.committee_approval_no)}
-                                        helperText={formik.touched.committee_approval_no && (formik.errors.committee_approval_no as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>Date *</FormLabel>
-                                    <TextField
-                                        type="date"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("committee_approval_date")}
-                                        error={formik.touched.committee_approval_date && Boolean(formik.errors.committee_approval_date)}
-                                        helperText={formik.touched.committee_approval_date && (formik.errors.committee_approval_date as string)}
-                                        sx={MasterTextFieldStyles}
-                                        InputLabelProps={{ shrink: true }}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>Amount (₹) *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Amount"
-                                        fullWidth
-                                        size="small"
-                                        type="number"
-                                        {...formik.getFieldProps("committee_approval_rs")}
-                                        error={formik.touched.committee_approval_rs && Boolean(formik.errors.committee_approval_rs)}
-                                        helperText={formik.touched.committee_approval_rs && (formik.errors.committee_approval_rs as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>Headed By (ID) *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter User ID"
-                                        fullWidth
-                                        size="small"
-                                        type="number"
-                                        {...formik.getFieldProps("headed_by")}
-                                        error={formik.touched.headed_by && Boolean(formik.errors.headed_by)}
-                                        helperText={formik.touched.headed_by && (formik.errors.headed_by as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                {/* ========== EMD ========== */}
-                                <SectionHeader title="EMD (Earnest Money Deposit)" />
-
-                                <Grid size={{ xs: 12, md: 4 }}>
-                                    <FormLabel sx={labelStyles}>EMD No *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter EMD No"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("emd_no")}
-                                        error={formik.touched.emd_no && Boolean(formik.errors.emd_no)}
-                                        helperText={formik.touched.emd_no && (formik.errors.emd_no as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 4 }}>
-                                    <FormLabel sx={labelStyles}>Date *</FormLabel>
-                                    <TextField
-                                        type="date"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("emd_date")}
-                                        error={formik.touched.emd_date && Boolean(formik.errors.emd_date)}
-                                        helperText={formik.touched.emd_date && (formik.errors.emd_date as string)}
-                                        sx={MasterTextFieldStyles}
-                                        InputLabelProps={{ shrink: true }}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 4 }}>
-                                    <FormLabel sx={labelStyles}>Amount (₹) *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Amount"
-                                        fullWidth
-                                        size="small"
-                                        type="number"
-                                        {...formik.getFieldProps("emd_rs")}
-                                        error={formik.touched.emd_rs && Boolean(formik.errors.emd_rs)}
-                                        helperText={formik.touched.emd_rs && (formik.errors.emd_rs as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                {/* ========== AGREEMENT ========== */}
-                                <SectionHeader title="Agreement" />
-
-                                <Grid size={{ xs: 12, md: 4 }}>
-                                    <FormLabel sx={labelStyles}>Agreement No *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Agreement No"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("agreement_no")}
-                                        error={formik.touched.agreement_no && Boolean(formik.errors.agreement_no)}
-                                        helperText={formik.touched.agreement_no && (formik.errors.agreement_no as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 4 }}>
-                                    <FormLabel sx={labelStyles}>Date *</FormLabel>
-                                    <TextField
-                                        type="date"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("agreement_date")}
-                                        error={formik.touched.agreement_date && Boolean(formik.errors.agreement_date)}
-                                        helperText={formik.touched.agreement_date && (formik.errors.agreement_date as string)}
-                                        sx={MasterTextFieldStyles}
-                                        InputLabelProps={{ shrink: true }}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 4 }}>
-                                    <FormLabel sx={labelStyles}>Amount (₹) *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Amount"
-                                        fullWidth
-                                        size="small"
-                                        type="number"
-                                        {...formik.getFieldProps("agreement_rs")}
-                                        error={formik.touched.agreement_rs && Boolean(formik.errors.agreement_rs)}
-                                        helperText={formik.touched.agreement_rs && (formik.errors.agreement_rs as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 6 }}>
-                                    <FormLabel sx={labelStyles}>Percentage Below *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Percentage"
-                                        fullWidth
-                                        size="small"
-                                        type="number"
-                                        {...formik.getFieldProps("percentage_below")}
-                                        error={formik.touched.percentage_below && Boolean(formik.errors.percentage_below)}
-                                        helperText={formik.touched.percentage_below && (formik.errors.percentage_below as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 6 }}>
-                                    <FormLabel sx={labelStyles}>Percentage Above *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Percentage"
-                                        fullWidth
-                                        size="small"
-                                        type="number"
-                                        {...formik.getFieldProps("percentage_above")}
-                                        error={formik.touched.percentage_above && Boolean(formik.errors.percentage_above)}
-                                        helperText={formik.touched.percentage_above && (formik.errors.percentage_above as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                {/* ========== WORK ORDER ========== */}
-                                <SectionHeader title="Work Order" />
-
-                                <Grid size={{ xs: 12, md: 4 }}>
-                                    <FormLabel sx={labelStyles}>Work Order No *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Work Order No"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("work_order_no")}
-                                        error={formik.touched.work_order_no && Boolean(formik.errors.work_order_no)}
-                                        helperText={formik.touched.work_order_no && (formik.errors.work_order_no as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 4 }}>
-                                    <FormLabel sx={labelStyles}>Date *</FormLabel>
-                                    <TextField
-                                        type="date"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("work_order_date")}
-                                        error={formik.touched.work_order_date && Boolean(formik.errors.work_order_date)}
-                                        helperText={formik.touched.work_order_date && (formik.errors.work_order_date as string)}
-                                        sx={MasterTextFieldStyles}
-                                        InputLabelProps={{ shrink: true }}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 4 }}>
-                                    <FormLabel sx={labelStyles}>Amount (₹) *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Amount"
-                                        fullWidth
-                                        size="small"
-                                        type="number"
-                                        {...formik.getFieldProps("work_order_rs")}
-                                        error={formik.touched.work_order_rs && Boolean(formik.errors.work_order_rs)}
-                                        helperText={formik.touched.work_order_rs && (formik.errors.work_order_rs as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                {/* ========== PERFORMANCE GUARANTEE ========== */}
-                                <SectionHeader title="Performance Guarantee" />
-
-                                <Grid size={{ xs: 12, md: 6 }}>
-                                    <FormLabel sx={labelStyles}>Amount (₹) *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Amount"
-                                        fullWidth
-                                        size="small"
-                                        type="number"
-                                        {...formik.getFieldProps("performance_guarantee_amt")}
-                                        error={formik.touched.performance_guarantee_amt && Boolean(formik.errors.performance_guarantee_amt)}
-                                        helperText={formik.touched.performance_guarantee_amt && (formik.errors.performance_guarantee_amt as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 6 }}>
-                                    <FormLabel sx={labelStyles}>Date *</FormLabel>
-                                    <TextField
-                                        type="date"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("performance_guarantee_date")}
-                                        error={formik.touched.performance_guarantee_date && Boolean(formik.errors.performance_guarantee_date)}
-                                        helperText={formik.touched.performance_guarantee_date && (formik.errors.performance_guarantee_date as string)}
-                                        sx={MasterTextFieldStyles}
-                                        InputLabelProps={{ shrink: true }}
-                                    />
-                                </Grid>
-
-                                {/* ========== BANK DETAILS ========== */}
-                                <SectionHeader title="Bank Details" />
-
-                                <Grid size={{ xs: 12, md: 6 }}>
-                                    <FormLabel sx={labelStyles}>Bank Name *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Bank Name"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("bank_name")}
-                                        error={formik.touched.bank_name && Boolean(formik.errors.bank_name)}
-                                        helperText={formik.touched.bank_name && (formik.errors.bank_name as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 6 }}>
-                                    <FormLabel sx={labelStyles}>FDR No *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter FDR No"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("fdr_no")}
-                                        error={formik.touched.fdr_no && Boolean(formik.errors.fdr_no)}
-                                        helperText={formik.touched.fdr_no && (formik.errors.fdr_no as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                {/* ========== WORK PROGRESS ========== */}
-                                <SectionHeader title="Work Progress & Completion" />
-
-                                <Grid size={{ xs: 12, md: 6 }}>
-                                    <FormLabel sx={labelStyles}>Date of Commencement *</FormLabel>
-                                    <TextField
-                                        type="date"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("date_of_commencement_amt")}
-                                        error={formik.touched.date_of_commencement_amt && Boolean(formik.errors.date_of_commencement_amt)}
-                                        helperText={formik.touched.date_of_commencement_amt && (formik.errors.date_of_commencement_amt as string)}
-                                        sx={MasterTextFieldStyles}
-                                        InputLabelProps={{ shrink: true }}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 6 }}>
-                                    <FormLabel sx={labelStyles}>Layout *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Layout"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("layout")}
-                                        error={formik.touched.layout && Boolean(formik.errors.layout)}
-                                        helperText={formik.touched.layout && (formik.errors.layout as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 4 }}>
-                                    <FormLabel sx={labelStyles}>Completion Schedule *</FormLabel>
-                                    <TextField
-                                        type="date"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("completion_schedule")}
-                                        error={formik.touched.completion_schedule && Boolean(formik.errors.completion_schedule)}
-                                        helperText={formik.touched.completion_schedule && (formik.errors.completion_schedule as string)}
-                                        sx={MasterTextFieldStyles}
-                                        InputLabelProps={{ shrink: true }}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 4 }}>
-                                    <FormLabel sx={labelStyles}>Completion Actual *</FormLabel>
-                                    <TextField
-                                        type="date"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("completion_actual")}
-                                        error={formik.touched.completion_actual && Boolean(formik.errors.completion_actual)}
-                                        helperText={formik.touched.completion_actual && (formik.errors.completion_actual as string)}
-                                        sx={MasterTextFieldStyles}
-                                        InputLabelProps={{ shrink: true }}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 4 }}>
-                                    <FormLabel sx={labelStyles}>Extended Date *</FormLabel>
-                                    <TextField
-                                        type="date"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("extended_date")}
-                                        error={formik.touched.extended_date && Boolean(formik.errors.extended_date)}
-                                        helperText={formik.touched.extended_date && (formik.errors.extended_date as string)}
-                                        sx={MasterTextFieldStyles}
-                                        InputLabelProps={{ shrink: true }}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12 }}>
-                                    <FormLabel sx={labelStyles}>Penal Provision Agreement *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Penal Provision"
-                                        fullWidth
-                                        size="small"
-                                        multiline
-                                        rows={2}
-                                        {...formik.getFieldProps("penal_provision_agreement")}
-                                        error={formik.touched.penal_provision_agreement && Boolean(formik.errors.penal_provision_agreement)}
-                                        helperText={formik.touched.penal_provision_agreement && (formik.errors.penal_provision_agreement as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                {/* ========== MB & BUDGET ========== */}
-                                <SectionHeader title="MB & Budget Availability" />
-
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>MB No *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter MB No"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("mb_no")}
-                                        error={formik.touched.mb_no && Boolean(formik.errors.mb_no)}
-                                        helperText={formik.touched.mb_no && (formik.errors.mb_no as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>MB Page *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Page No"
-                                        fullWidth
-                                        size="small"
-                                        type="number"
-                                        {...formik.getFieldProps("mb_page")}
-                                        error={formik.touched.mb_page && Boolean(formik.errors.mb_page)}
-                                        helperText={formik.touched.mb_page && (formik.errors.mb_page as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>Budget No *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Budget No"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("budget_availability_no")}
-                                        error={formik.touched.budget_availability_no && Boolean(formik.errors.budget_availability_no)}
-                                        helperText={formik.touched.budget_availability_no && (formik.errors.budget_availability_no as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>Budget Date *</FormLabel>
-                                    <TextField
-                                        type="date"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("budget_availability_date")}
-                                        error={formik.touched.budget_availability_date && Boolean(formik.errors.budget_availability_date)}
-                                        helperText={formik.touched.budget_availability_date && (formik.errors.budget_availability_date as string)}
-                                        sx={MasterTextFieldStyles}
-                                        InputLabelProps={{ shrink: true }}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 4 }}>
-                                    <FormLabel sx={labelStyles}>Budget Amount (₹) *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Amount"
-                                        fullWidth
-                                        size="small"
-                                        type="number"
-                                        {...formik.getFieldProps("budget_availability_rs")}
-                                        error={formik.touched.budget_availability_rs && Boolean(formik.errors.budget_availability_rs)}
-                                        helperText={formik.touched.budget_availability_rs && (formik.errors.budget_availability_rs as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 4 }}>
-                                    <FormLabel sx={labelStyles}>Scheme Name *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Scheme Name"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("scheme_name")}
-                                        error={formik.touched.scheme_name && Boolean(formik.errors.scheme_name)}
-                                        helperText={formik.touched.scheme_name && (formik.errors.scheme_name as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 4 }}>
-                                    <FormLabel sx={labelStyles}>Remaining Balance (₹) *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Balance"
-                                        fullWidth
-                                        size="small"
-                                        type="number"
-                                        {...formik.getFieldProps("remaining_balance_in_scheme")}
-                                        error={formik.touched.remaining_balance_in_scheme && Boolean(formik.errors.remaining_balance_in_scheme)}
-                                        helperText={formik.touched.remaining_balance_in_scheme && (formik.errors.remaining_balance_in_scheme as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                {/* ========== BILLING DETAILS ========== */}
-                                <SectionHeader title="Billing Details" />
-
-                                <Grid size={{ xs: 12 }}>
-                                    <FormLabel sx={labelStyles}>Previous Payment Details *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Previous Payment Details"
-                                        fullWidth
-                                        size="small"
-                                        multiline
-                                        rows={2}
-                                        {...formik.getFieldProps("previous_payment_details")}
-                                        error={formik.touched.previous_payment_details && Boolean(formik.errors.previous_payment_details)}
-                                        helperText={formik.touched.previous_payment_details && (formik.errors.previous_payment_details as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>Bill Type *</FormLabel>
+                                    <FormLabel sx={labelStyles}>Bill Type</FormLabel>
                                     <Autocomplete
                                         options={Options.billTypeOptions}
-                                        value={formik.values.bill_type || null}
-                                        onChange={(_, newValue) => formik.setFieldValue("bill_type", newValue || "")}
+                                        value={entry.bill_type || ""}
+                                        onChange={(_, val) => formik.setFieldValue(`bill_entries[${index}].bill_type`, val || "")}
                                         renderInput={(params) => (
-                                            <TextField
-                                                {...params}
-                                                placeholder="Select Bill Type"
-                                                size="small"
-                                                error={formik.touched.bill_type && Boolean(formik.errors.bill_type)}
-                                                helperText={formik.touched.bill_type && (formik.errors.bill_type as string)}
-                                                sx={MasterTextFieldStyles}
-                                            />
+                                            <TextField {...params} placeholder="Type" size="small" sx={MasterTextFieldStyles} />
                                         )}
                                     />
                                 </Grid>
-
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>Bill No *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Bill No"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("bill_no")}
-                                        error={formik.touched.bill_no && Boolean(formik.errors.bill_no)}
-                                        helperText={formik.touched.bill_no && (formik.errors.bill_no as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
+                                <Grid size={{ xs: 12, md: 2 }}>
+                                    <FormLabel sx={labelStyles}>Note Sheet No</FormLabel>
+                                    <TextField placeholder="No." fullWidth size="small"
+                                        value={entry.note_sheet_no}
+                                        onChange={(e) => formik.setFieldValue(`bill_entries[${index}].note_sheet_no`, e.target.value)}
+                                        sx={MasterTextFieldStyles} />
                                 </Grid>
-
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>Bill Amount (₹) *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Amount"
-                                        fullWidth
-                                        size="small"
-                                        type="number"
-                                        {...formik.getFieldProps("bill_amount")}
-                                        error={formik.touched.bill_amount && Boolean(formik.errors.bill_amount)}
-                                        helperText={formik.touched.bill_amount && (formik.errors.bill_amount as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
+                                <Grid size={{ xs: 12, md: 2 }}>
+                                    <FormLabel sx={labelStyles}>Bill Amount</FormLabel>
+                                    <TextField placeholder="0" fullWidth size="small" type="number"
+                                        value={entry.bill_amount}
+                                        onChange={(e) => formik.setFieldValue(`bill_entries[${index}].bill_amount`, e.target.value)}
+                                        sx={MasterTextFieldStyles} />
                                 </Grid>
-
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>Gross Payment (₹) *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Amount"
-                                        fullWidth
-                                        size="small"
-                                        type="number"
-                                        {...formik.getFieldProps("gross_payment")}
-                                        error={formik.touched.gross_payment && Boolean(formik.errors.gross_payment)}
-                                        helperText={formik.touched.gross_payment && (formik.errors.gross_payment as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
+                                <Grid size={{ xs: 12, md: 2 }}>
+                                    <FormLabel sx={labelStyles}>Gross Payment</FormLabel>
+                                    <TextField placeholder="0" fullWidth size="small" type="number"
+                                        value={entry.gross_payment}
+                                        onChange={(e) => formik.setFieldValue(`bill_entries[${index}].gross_payment`, e.target.value)}
+                                        sx={MasterTextFieldStyles} />
                                 </Grid>
-
-                                <Grid size={{ xs: 12, md: 4 }}>
-                                    <FormLabel sx={labelStyles}>Deduction (₹) *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Amount"
-                                        fullWidth
-                                        size="small"
-                                        type="number"
-                                        {...formik.getFieldProps("deduction")}
-                                        error={formik.touched.deduction && Boolean(formik.errors.deduction)}
-                                        helperText={formik.touched.deduction && (formik.errors.deduction as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
+                                <Grid size={{ xs: 12, md: 1.5 }}>
+                                    <FormLabel sx={labelStyles}>Deduction</FormLabel>
+                                    <TextField placeholder="0" fullWidth size="small" type="number"
+                                        value={entry.deduction}
+                                        onChange={(e) => formik.setFieldValue(`bill_entries[${index}].deduction`, e.target.value)}
+                                        sx={MasterTextFieldStyles} />
                                 </Grid>
-
-                                <Grid size={{ xs: 12, md: 4 }}>
-                                    <FormLabel sx={labelStyles}>Net Payment (₹) *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Amount"
-                                        fullWidth
-                                        size="small"
-                                        type="number"
-                                        {...formik.getFieldProps("net_payment")}
-                                        error={formik.touched.net_payment && Boolean(formik.errors.net_payment)}
-                                        helperText={formik.touched.net_payment && (formik.errors.net_payment as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
+                                <Grid size={{ xs: 12, md: 1.5 }}>
+                                    <FormLabel sx={labelStyles}>Net Payment</FormLabel>
+                                    <TextField placeholder="0" fullWidth size="small" type="number"
+                                        value={entry.net_payment}
+                                        onChange={(e) => formik.setFieldValue(`bill_entries[${index}].net_payment`, e.target.value)}
+                                        sx={MasterTextFieldStyles} />
                                 </Grid>
-
-                                {/* ========== PAYMENT DEDUCTION (FIELD ARRAY) ========== */}
-                                <SectionHeader title="Payment Deduction Breakdown" />
-
-                                <FieldArray name="payment_deduction">
-                                    {({ push, remove }) => (
-                                        <>
-                                            {formik.values.payment_deduction.map((item, index) => (
-                                                <React.Fragment key={index}>
-                                                    <Grid size={{ xs: 12, md: 3 }}>
-                                                        <FormLabel sx={labelStyles}>Head *</FormLabel>
-                                                        <TextField
-                                                            placeholder="Deduction Head"
-                                                            fullWidth
-                                                            size="small"
-                                                            value={item.head}
-                                                            onChange={(e) => formik.setFieldValue(`payment_deduction[${index}].head`, e.target.value)}
-                                                            sx={MasterTextFieldStyles}
-                                                        />
-                                                    </Grid>
-
-                                                    <Grid size={{ xs: 12, md: 2 }}>
-                                                        <FormLabel sx={labelStyles}>Rate *</FormLabel>
-                                                        <TextField
-                                                            placeholder="Rate"
-                                                            fullWidth
-                                                            size="small"
-                                                            type="number"
-                                                            value={item.rate}
-                                                            onChange={(e) => formik.setFieldValue(`payment_deduction[${index}].rate`, e.target.value)}
-                                                            sx={MasterTextFieldStyles}
-                                                        />
-                                                    </Grid>
-
-                                                    <Grid size={{ xs: 12, md: 2 }}>
-                                                        <FormLabel sx={labelStyles}>Amount *</FormLabel>
-                                                        <TextField
-                                                            placeholder="Amount"
-                                                            fullWidth
-                                                            size="small"
-                                                            type="number"
-                                                            value={item.amount}
-                                                            onChange={(e) => formik.setFieldValue(`payment_deduction[${index}].amount`, e.target.value)}
-                                                            sx={MasterTextFieldStyles}
-                                                        />
-                                                    </Grid>
-
-                                                    <Grid size={{ xs: 12, md: 3 }}>
-                                                        <FormLabel sx={labelStyles}>Remark *</FormLabel>
-                                                        <TextField
-                                                            placeholder="Remark"
-                                                            fullWidth
-                                                            size="small"
-                                                            value={item.remark}
-                                                            onChange={(e) => formik.setFieldValue(`payment_deduction[${index}].remark`, e.target.value)}
-                                                            sx={MasterTextFieldStyles}
-                                                        />
-                                                    </Grid>
-
-                                                    <Grid size={{ xs: 12, md: 2 }} sx={{ display: "flex", gap: 1, alignItems: "flex-end", pb: 1 }}>
-                                                        <IconButton
-                                                            color="error"
-                                                            onClick={() => remove(index)}
-                                                            disabled={formik.values.payment_deduction.length === 1}
-                                                        >
-                                                            <RemoveCircleOutline />
-                                                        </IconButton>
-
-                                                        {index === formik.values.payment_deduction.length - 1 && (
-                                                            <IconButton
-                                                                color="primary"
-                                                                onClick={() => push({ head: "", rate: "", amount: "", remark: "" })}
-                                                            >
-                                                                <Add />
-                                                            </IconButton>
-                                                        )}
-                                                    </Grid>
-
-                                                    {index < formik.values.payment_deduction.length - 1 && (
-                                                        <Grid size={{ xs: 12 }}>
-                                                            <Divider sx={{ my: 1 }} />
-                                                        </Grid>
-                                                    )}
-                                                </React.Fragment>
-                                            ))}
-                                        </>
+                                <Grid size={{ xs: 12, md: 1 }} sx={{ display: "flex", gap: 0.5, alignItems: "flex-end", pb: 1 }}>
+                                    <IconButton color="error" onClick={() => remove(index)}
+                                        disabled={formik.values.bill_entries.length === 1}>
+                                        <RemoveCircleOutline />
+                                    </IconButton>
+                                    {index === formik.values.bill_entries.length - 1 && (
+                                        <IconButton color="primary"
+                                            onClick={() => push({ bill_type: "", note_sheet_no: "", bill_amount: "", gross_payment: "", deduction: "", net_payment: "" })}>
+                                            <Add />
+                                        </IconButton>
                                     )}
-                                </FieldArray>
-
-                                {/* ========== PREVIOUS COMMENTS (FIELD ARRAY) ========== */}
-                                <SectionHeader title="Previous Comments" />
-
-                                <FieldArray name="previous_comment">
-                                    {({ push, remove }) => (
-                                        <>
-                                            {formik.values.previous_comment.map((item, index) => {
-                                                const fieldError = formik.errors.previous_comment?.[index];
-                                                const fieldTouched = formik.touched.previous_comment?.[index];
-
-                                                return (
-                                                    <React.Fragment key={index}>
-                                                        <Grid size={{ xs: 12, md: 3 }}>
-                                                            <FormLabel sx={labelStyles}>Comment ID *</FormLabel>
-                                                            <TextField
-                                                                placeholder="Enter Comment ID"
-                                                                fullWidth
-                                                                size="small"
-                                                                value={item.comment_of_previous_payment_id}
-                                                                onChange={(e) => {
-                                                                    const onlyNumber = e.target.value.replace(/\D/g, "");
-                                                                    formik.setFieldValue(`previous_comment[${index}].comment_of_previous_payment_id`, onlyNumber);
-                                                                }}
-                                                                error={
-                                                                    Boolean(fieldTouched?.comment_of_previous_payment_id) &&
-                                                                    Boolean((fieldError as any)?.comment_of_previous_payment_id)
-                                                                }
-                                                                helperText={
-                                                                    fieldTouched?.comment_of_previous_payment_id &&
-                                                                    (fieldError as any)?.comment_of_previous_payment_id
-                                                                }
-                                                                sx={MasterTextFieldStyles}
-                                                            />
-                                                        </Grid>
-
-                                                        <Grid size={{ xs: 12, md: 4 }}>
-                                                            <FormLabel sx={labelStyles}>Response *</FormLabel>
-                                                            <TextField
-                                                                placeholder="Enter Response"
-                                                                fullWidth
-                                                                size="small"
-                                                                value={item.response}
-                                                                onChange={(e) => formik.setFieldValue(`previous_comment[${index}].response`, e.target.value)}
-                                                                error={Boolean(fieldTouched?.response) && Boolean((fieldError as any)?.response)}
-                                                                helperText={fieldTouched?.response && (fieldError as any)?.response}
-                                                                sx={MasterTextFieldStyles}
-                                                            />
-                                                        </Grid>
-
-                                                        <Grid size={{ xs: 12, md: 3 }}>
-                                                            <FormLabel sx={labelStyles}>Remark *</FormLabel>
-                                                            <TextField
-                                                                placeholder="Enter Remark"
-                                                                fullWidth
-                                                                size="small"
-                                                                value={item.remark}
-                                                                onChange={(e) => formik.setFieldValue(`previous_comment[${index}].remark`, e.target.value)}
-                                                                error={Boolean(fieldTouched?.remark) && Boolean((fieldError as any)?.remark)}
-                                                                helperText={fieldTouched?.remark && (fieldError as any)?.remark}
-                                                                sx={MasterTextFieldStyles}
-                                                            />
-                                                        </Grid>
-
-                                                        <Grid size={{ xs: 12, md: 2 }} sx={{ display: "flex", gap: 1, alignItems: "flex-end", pb: 1 }}>
-                                                            <IconButton
-                                                                color="error"
-                                                                onClick={() => remove(index)}
-                                                                disabled={formik.values.previous_comment.length === 1}
-                                                            >
-                                                                <RemoveCircleOutline />
-                                                            </IconButton>
-
-                                                            {index === formik.values.previous_comment.length - 1 && (
-                                                                <IconButton
-                                                                    color="primary"
-                                                                    onClick={() =>
-                                                                        push({
-                                                                            comment_of_previous_payment_id: "",
-                                                                            response: "",
-                                                                            remark: "",
-                                                                        })
-                                                                    }
-                                                                >
-                                                                    <Add />
-                                                                </IconButton>
-                                                            )}
-                                                        </Grid>
-
-                                                        {index < formik.values.previous_comment.length - 1 && (
-                                                            <Grid size={{ xs: 12 }}>
-                                                                <Divider sx={{ my: 1 }} />
-                                                            </Grid>
-                                                        )}
-                                                    </React.Fragment>
-                                                );
-                                            })}
-                                        </>
-                                    )}
-                                </FieldArray>
-
-                                {/* ========== BILL TRACKING ========== */}
-                                <SectionHeader title="Bill Tracking" />
-
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>Received Date *</FormLabel>
-                                    <TextField
-                                        type="date"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("date_of_bill_received")}
-                                        error={formik.touched.date_of_bill_received && Boolean(formik.errors.date_of_bill_received)}
-                                        helperText={formik.touched.date_of_bill_received && (formik.errors.date_of_bill_received as string)}
-                                        sx={MasterTextFieldStyles}
-                                        InputLabelProps={{ shrink: true }}
-                                    />
                                 </Grid>
+                                {index < formik.values.bill_entries.length - 1 && (
+                                    <Grid size={{ xs: 12 }}><Divider sx={{ my: 1 }} /></Grid>
+                                )}
+                            </React.Fragment>
+                        ))}
+                    </>
+                )}
+            </FieldArray>
 
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>Received From *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Source"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("date_of_bill_received_form")}
-                                        error={formik.touched.date_of_bill_received_form && Boolean(formik.errors.date_of_bill_received_form)}
-                                        helperText={formik.touched.date_of_bill_received_form && (formik.errors.date_of_bill_received_form as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
+            <SectionHeader title="Comment on Previous Payment" />
 
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>Forwarded Date *</FormLabel>
-                                    <TextField
-                                        type="date"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("date_of_bill_forwarded")}
-                                        error={formik.touched.date_of_bill_forwarded && Boolean(formik.errors.date_of_bill_forwarded)}
-                                        helperText={formik.touched.date_of_bill_forwarded && (formik.errors.date_of_bill_forwarded as string)}
-                                        sx={MasterTextFieldStyles}
-                                        InputLabelProps={{ shrink: true }}
-                                    />
-                                </Grid>
+            <Grid size={{ xs: 12 }}>
+                <TextField placeholder="Enter comments on previous payment, if any" fullWidth size="small" multiline rows={3}
+                    {...formik.getFieldProps("comment_on_previous_payment")} sx={MasterTextFieldStyles} />
+            </Grid>
 
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormLabel sx={labelStyles}>Forwarded To *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Destination"
-                                        fullWidth
-                                        size="small"
-                                        {...formik.getFieldProps("date_of_bill_forwarded_to")}
-                                        error={formik.touched.date_of_bill_forwarded_to && Boolean(formik.errors.date_of_bill_forwarded_to)}
-                                        helperText={formik.touched.date_of_bill_forwarded_to && (formik.errors.date_of_bill_forwarded_to as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
+            <SectionHeader title="Bill Tracking" />
 
-                                {/* ========== VERIFICATION RESULT ========== */}
-                                <SectionHeader title="Verification Result" />
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Date of Bill Received</FormLabel>
+                <TextField type="date" fullWidth size="small"
+                    {...formik.getFieldProps("date_of_bill_received")} sx={MasterTextFieldStyles}
+                    InputLabelProps={{ shrink: true }} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Received From</FormLabel>
+                <TextField placeholder="Source" fullWidth size="small"
+                    {...formik.getFieldProps("date_of_bill_received_from")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Date of Bill Forwarded</FormLabel>
+                <TextField type="date" fullWidth size="small"
+                    {...formik.getFieldProps("date_of_bill_forwarded")} sx={MasterTextFieldStyles}
+                    InputLabelProps={{ shrink: true }} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormLabel sx={labelStyles}>Forwarded To</FormLabel>
+                <TextField placeholder="Destination" fullWidth size="small"
+                    {...formik.getFieldProps("date_of_bill_forwarded_to")} sx={MasterTextFieldStyles} />
+            </Grid>
 
-                                <Grid size={{ xs: 12, md: 4 }}>
-                                    <FormLabel sx={labelStyles}>Result *</FormLabel>
-                                    <Autocomplete
-                                        options={Options.resultOptions}
-                                        value={formik.values.result || null}
-                                        onChange={(_, newValue) => formik.setFieldValue("result", newValue || "")}
-                                        renderInput={(params) => (
+            <Grid size={{ xs: 12, md: 4 }}>
+                <FormLabel sx={labelStyles}>Result</FormLabel>
+                <Autocomplete
+                    options={Options.resultOptions}
+                    value={formik.values.result || ""}
+                    onChange={(_, val) => formik.setFieldValue("result", val || "")}
+                    renderInput={(params) => (
+                        <TextField {...params} placeholder="Pass / Return / Reject" size="small" sx={MasterTextFieldStyles} />
+                    )}
+                />
+            </Grid>
+            <Grid size={{ xs: 12, md: 4 }}>
+                <FormLabel sx={labelStyles}>Reason</FormLabel>
+                <TextField placeholder="Enter Reason" fullWidth size="small"
+                    {...formik.getFieldProps("reason")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 4 }}>
+                <FormLabel sx={labelStyles}>Major Clause in Note Sheet</FormLabel>
+                <TextField placeholder="Enter Clause" fullWidth size="small"
+                    {...formik.getFieldProps("major_clause_note_sheet")} sx={MasterTextFieldStyles} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 3 }}>
+                <FormControlLabel
+                    control={
+                        <Checkbox checked={formik.values.auditor_sign}
+                            onChange={(e) => formik.setFieldValue("auditor_sign", e.target.checked)} />
+                    }
+                    label="Auditor's Sign"
+                />
+            </Grid>
+        </Grid>
+    );
+
+    // ========== STEP 6: VERIFICATION CHECKLIST ==========
+    const renderVerificationChecklist = () => (
+        <Grid container spacing={2}>
+            <SectionHeader title="Verification Checklist (Refer Note Sheet)" />
+
+            <Grid size={{ xs: 12 }}>
+                <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: "12px" }}>
+                    <Table size="small">
+                        <TableHead>
+                            <TableRow sx={{ backgroundColor: "#f1f5f9" }}>
+                                <TableCell sx={{ fontWeight: 700, width: "60px" }}>S.No</TableCell>
+                                <TableCell sx={{ fontWeight: 700 }}>Particular</TableCell>
+                                <TableCell sx={{ fontWeight: 700, width: "200px" }}>Response</TableCell>
+                                <TableCell sx={{ fontWeight: 700, width: "200px" }}>Remark</TableCell>
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {VERIFICATION_ITEMS.map((item, index) => {
+                                const sNo = index < 4 ? (index < 3 ? `1.${index + 1}` : "2") :
+                                    index === 4 ? "3" : index === 5 ? "3.1" : index === 6 ? "3.2" :
+                                        `${index - 3}`;
+                                return (
+                                    <TableRow key={index} hover>
+                                        <TableCell sx={{ fontSize: "13px" }}>{sNo}</TableCell>
+                                        <TableCell sx={{ fontSize: "13px" }}>{item}</TableCell>
+                                        <TableCell>
                                             <TextField
-                                                {...params}
-                                                placeholder="Select Result"
-                                                size="small"
-                                                error={formik.touched.result && Boolean(formik.errors.result)}
-                                                helperText={formik.touched.result && (formik.errors.result as string)}
+                                                placeholder="Yes / No / NA"
+                                                fullWidth size="small"
+                                                value={formik.values.verification_items[index]?.response || ""}
+                                                onChange={(e) => formik.setFieldValue(`verification_items[${index}].response`, e.target.value)}
                                                 sx={MasterTextFieldStyles}
                                             />
-                                        )}
-                                    />
-                                </Grid>
-
-                                <Grid size={{ xs: 12, md: 8 }}>
-                                    <FormLabel sx={labelStyles}>Reason *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Reason"
-                                        fullWidth
-                                        size="small"
-                                        multiline
-                                        rows={2}
-                                        {...formik.getFieldProps("reason")}
-                                        error={formik.touched.reason && Boolean(formik.errors.reason)}
-                                        helperText={formik.touched.reason && (formik.errors.reason as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
-
-                                {/* ========== AUDITOR & ADDITIONAL INFO ========== */}
-                                <SectionHeader title="Auditor & Additional Information" />
-
-                                <Grid size={{ xs: 12, md: 3 }}>
-                                    <FormControlLabel
-                                        control={
-                                            <Checkbox
-                                                checked={formik.values.auditor_sign}
-                                                onChange={(e) => formik.setFieldValue("auditor_sign", e.target.checked)}
+                                        </TableCell>
+                                        <TableCell>
+                                            <TextField
+                                                placeholder="Remark"
+                                                fullWidth size="small"
+                                                value={formik.values.verification_items[index]?.remark || ""}
+                                                onChange={(e) => formik.setFieldValue(`verification_items[${index}].remark`, e.target.value)}
+                                                sx={MasterTextFieldStyles}
                                             />
-                                        }
-                                        label="Auditor Signed *"
-                                    />
-                                </Grid>
+                                        </TableCell>
+                                    </TableRow>
+                                );
+                            })}
+                        </TableBody>
+                    </Table>
+                </TableContainer>
+            </Grid>
+        </Grid>
+    );
 
-                                <Grid size={{ xs: 12, md: 9 }}>
-                                    <FormLabel sx={labelStyles}>Major Clause Note Sheet *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter Note Sheet Details"
-                                        fullWidth
-                                        size="small"
-                                        multiline
-                                        rows={2}
-                                        {...formik.getFieldProps("major_clause_note_sheet")}
-                                        error={formik.touched.major_clause_note_sheet && Boolean(formik.errors.major_clause_note_sheet)}
-                                        helperText={formik.touched.major_clause_note_sheet && (formik.errors.major_clause_note_sheet as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
+    // ========== STEP 7: DEDUCTIONS ==========
+    const renderDeductions = () => {
+        const deductionRows = [
+            { label: "Security Deposit", rateField: "deduction_security_deposit_rate", amountField: "deduction_security_deposit_amount", prefix: "Less:" },
+            { label: "Performance Deposit", rateField: "deduction_performance_deposit_rate", amountField: "deduction_performance_deposit_amount", prefix: "Less:" },
+            { label: "Royalty / Mining Cess", rateField: "deduction_royalty_rate", amountField: "deduction_royalty_amount", prefix: "Less:" },
+            { label: "Income Tax (TDS)", rateField: "deduction_income_tax_rate", amountField: "deduction_income_tax_amount", prefix: "Less:" },
+            { label: "GST (TDS)", rateField: "deduction_gst_tds_rate", amountField: "deduction_gst_tds_amount", prefix: "Less:" },
+            { label: "Labor Welfare Fund", rateField: "deduction_labor_welfare_rate", amountField: "deduction_labor_welfare_amount", prefix: "Less:" },
+            { label: "Penalty / LD", rateField: "deduction_penalty_rate", amountField: "deduction_penalty_amount", prefix: "Less:" },
+            { label: "Recovery of Advance", rateField: "deduction_recovery_advance_rate", amountField: "deduction_recovery_advance_amount", prefix: "Less:" },
+            { label: "Recovery of Material", rateField: "deduction_recovery_material_rate", amountField: "deduction_recovery_material_amount", prefix: "Less:" },
+            { label: "Under/Over Payment in Last Bill", rateField: "deduction_under_over_payment_rate", amountField: "deduction_under_over_payment_amount", prefix: "Less/Add:" },
+        ];
 
-                                <Grid size={{ xs: 12, md: 6 }}>
-                                    <FormLabel sx={labelStyles}>Created By (User ID) *</FormLabel>
-                                    <TextField
-                                        placeholder="Enter User ID"
-                                        fullWidth
-                                        size="small"
-                                        type="number"
-                                        {...formik.getFieldProps("created_by")}
-                                        error={formik.touched.created_by && Boolean(formik.errors.created_by)}
-                                        helperText={formik.touched.created_by && (formik.errors.created_by as string)}
-                                        sx={MasterTextFieldStyles}
-                                    />
-                                </Grid>
+        return (
+            <Grid container spacing={2}>
+                <SectionHeader title="Deduction Details" />
+
+                <Grid size={{ xs: 12 }}>
+                    <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: "12px" }}>
+                        <Table size="small">
+                            <TableHead>
+                                <TableRow sx={{ backgroundColor: "#f1f5f9" }}>
+                                    <TableCell sx={{ fontWeight: 700 }}>Head</TableCell>
+                                    <TableCell sx={{ fontWeight: 700, width: "150px" }}>Rate (%)</TableCell>
+                                    <TableCell sx={{ fontWeight: 700, width: "180px" }}>Amount (Rs.)</TableCell>
+                                    <TableCell sx={{ fontWeight: 700, width: "200px" }}>Remark</TableCell>
+                                </TableRow>
+                            </TableHead>
+                            <TableBody>
+                                {/* Gross Amount */}
+                                <TableRow sx={{ backgroundColor: "#f8fafc" }}>
+                                    <TableCell sx={{ fontWeight: 600 }}>Gross Amount (Including All Taxes, Duties etc)</TableCell>
+                                    <TableCell>-</TableCell>
+                                    <TableCell>
+                                        <TextField placeholder="0" fullWidth size="small" type="number"
+                                            value={formik.values.gross_amount_incl_taxes}
+                                            onChange={(e) => formik.setFieldValue("gross_amount_incl_taxes", e.target.value)}
+                                            sx={MasterTextFieldStyles} />
+                                    </TableCell>
+                                    <TableCell>-</TableCell>
+                                </TableRow>
+                                {/* GST Amount */}
+                                <TableRow>
+                                    <TableCell>GST Amount (if applicable)</TableCell>
+                                    <TableCell>-</TableCell>
+                                    <TableCell>
+                                        <TextField placeholder="0" fullWidth size="small" type="number"
+                                            value={formik.values.gst_amount}
+                                            onChange={(e) => formik.setFieldValue("gst_amount", e.target.value)}
+                                            sx={MasterTextFieldStyles} />
+                                    </TableCell>
+                                    <TableCell>-</TableCell>
+                                </TableRow>
+                                {/* Gross excl GST */}
+                                <TableRow sx={{ backgroundColor: "#f8fafc" }}>
+                                    <TableCell sx={{ fontWeight: 600 }}>Gross Amount as approved by Auditor/Accounts Officer exclusive of GST</TableCell>
+                                    <TableCell>-</TableCell>
+                                    <TableCell>
+                                        <TextField placeholder="0" fullWidth size="small" type="number"
+                                            value={formik.values.gross_amount_excl_gst}
+                                            onChange={(e) => formik.setFieldValue("gross_amount_excl_gst", e.target.value)}
+                                            sx={MasterTextFieldStyles} />
+                                    </TableCell>
+                                    <TableCell>-</TableCell>
+                                </TableRow>
+
+                                {/* Deduction Rows */}
+                                {deductionRows.map((row, index) => (
+                                    <TableRow key={row.rateField} hover>
+                                        <TableCell>
+                                            <Typography variant="body2" sx={{ color: "#475569" }}>
+                                                {row.prefix} {row.label}
+                                            </Typography>
+                                        </TableCell>
+                                        <TableCell>
+                                            <TextField placeholder="%" fullWidth size="small" type="number"
+                                                value={(formik.values as any)[row.rateField]}
+                                                onChange={(e) => formik.setFieldValue(row.rateField, e.target.value)}
+                                                sx={MasterTextFieldStyles} />
+                                        </TableCell>
+                                        <TableCell>
+                                            <TextField placeholder="0" fullWidth size="small" type="number"
+                                                value={(formik.values as any)[row.amountField]}
+                                                onChange={(e) => formik.setFieldValue(row.amountField, e.target.value)}
+                                                sx={MasterTextFieldStyles} />
+                                        </TableCell>
+                                        <TableCell>-</TableCell>
+                                    </TableRow>
+                                ))}
+
+                                {/* Difference */}
+                                <TableRow>
+                                    <TableCell>Difference in Amount as per agreement and total invoice till date</TableCell>
+                                    <TableCell>-</TableCell>
+                                    <TableCell>
+                                        <TextField placeholder="0" fullWidth size="small" type="number"
+                                            value={formik.values.difference_agreement_invoice}
+                                            onChange={(e) => formik.setFieldValue("difference_agreement_invoice", e.target.value)}
+                                            sx={MasterTextFieldStyles} />
+                                    </TableCell>
+                                    <TableCell>-</TableCell>
+                                </TableRow>
+
+                                {/* Net Amount Payable */}
+                                <TableRow sx={{ backgroundColor: "#ecfdf5" }}>
+                                    <TableCell sx={{ fontWeight: 700 }}>Net Amount Payable for Payment</TableCell>
+                                    <TableCell>-</TableCell>
+                                    <TableCell>
+                                        <TextField placeholder="0" fullWidth size="small" type="number"
+                                            value={formik.values.net_amount_payable}
+                                            onChange={(e) => formik.setFieldValue("net_amount_payable", e.target.value)}
+                                            sx={MasterTextFieldStyles} />
+                                    </TableCell>
+                                    <TableCell>-</TableCell>
+                                </TableRow>
+
+                                {/* Add GST */}
+                                <TableRow>
+                                    <TableCell>Add: GST Amount (if applicable)</TableCell>
+                                    <TableCell>-</TableCell>
+                                    <TableCell>
+                                        <TextField placeholder="0" fullWidth size="small" type="number"
+                                            value={formik.values.add_gst_amount}
+                                            onChange={(e) => formik.setFieldValue("add_gst_amount", e.target.value)}
+                                            sx={MasterTextFieldStyles} />
+                                    </TableCell>
+                                    <TableCell>-</TableCell>
+                                </TableRow>
+
+                                {/* Net Amount Eligible */}
+                                <TableRow sx={{ backgroundColor: "#dbeafe" }}>
+                                    <TableCell sx={{ fontWeight: 700, fontSize: "14px" }}>Net Amount Eligible for Payment</TableCell>
+                                    <TableCell>-</TableCell>
+                                    <TableCell>
+                                        <TextField placeholder="0" fullWidth size="small" type="number"
+                                            value={formik.values.net_amount_eligible}
+                                            onChange={(e) => formik.setFieldValue("net_amount_eligible", e.target.value)}
+                                            sx={{ ...MasterTextFieldStyles, "& .MuiOutlinedInput-root": { ...MasterTextFieldStyles["& .MuiOutlinedInput-root"], fontWeight: 700 } }} />
+                                    </TableCell>
+                                    <TableCell>-</TableCell>
+                                </TableRow>
+                            </TableBody>
+                        </Table>
+                    </TableContainer>
+                </Grid>
+            </Grid>
+        );
+    };
+
+    // ========== STEP 8: BOOKS & DOCUMENTS ==========
+    const renderBooksAndDocuments = () => (
+        <Grid container spacing={2}>
+            <SectionHeader title="C. Books of Accounts to be Updated" />
+
+            <Grid size={{ xs: 12 }}>
+                <Paper variant="outlined" sx={{ p: 2, borderRadius: "12px" }}>
+                    <Grid container spacing={1}>
+                        {[
+                            { field: "books_mb_rectified", label: "1. Measurement Book - Sign and Stamp on rectified places" },
+                            { field: "books_memo_mode", label: "2. Memo and Mode of Payment in measurement book" },
+                            { field: "books_cheque_register", label: "3. Cheque issue register" },
+                            { field: "books_cash_book", label: "4. Cash Book" },
+                            { field: "books_grant_register", label: "5. Grant Register" },
+                            { field: "books_work_file", label: "6. Work File" },
+                            { field: "books_budget_control", label: "7. Budget Control Register" },
+                        ].map((item) => (
+                            <Grid size={{ xs: 12, md: 6 }} key={item.field}>
+                                <FormControlLabel
+                                    control={
+                                        <Checkbox
+                                            checked={(formik.values as any)[item.field]}
+                                            onChange={(e) => formik.setFieldValue(item.field, e.target.checked)}
+                                            sx={{ "&.Mui-checked": { color: "#4F46E5" } }}
+                                        />
+                                    }
+                                    label={
+                                        <Typography variant="body2" sx={{ color: "#334155" }}>
+                                            {item.label}
+                                        </Typography>
+                                    }
+                                />
                             </Grid>
-                        </Stack>
-                    </form>
-                }
-                drawerFooter={
-                    <Button
-                        variant="contained"
-                        startIcon={formik.isSubmitting ? <CircularProgress size={18} color="inherit" /> : <Save />}
-                        onClick={() => formik.handleSubmit()}
-                        disabled={formik.isSubmitting}
+                        ))}
+                    </Grid>
+                </Paper>
+            </Grid>
+
+            <SectionHeader title="D. Documents to be Collected from Contractor in Final Bill" />
+
+            <Grid size={{ xs: 12 }}>
+                <Paper variant="outlined" sx={{ p: 2, borderRadius: "12px" }}>
+                    <Grid container spacing={1}>
+                        {[
+                            { field: "docs_quality_test", label: "1. Quality Test Report as per Agreement" },
+                            { field: "docs_work_completion", label: "2. Work Completion Certificate" },
+                            { field: "docs_mining_clearance", label: "3. Clearance Certificate from Mining Department" },
+                            { field: "docs_photographs", label: "4. Photographs of Building, Roads, Drains etc." },
+                        ].map((item) => (
+                            <Grid size={{ xs: 12, md: 6 }} key={item.field}>
+                                <FormControlLabel
+                                    control={
+                                        <Checkbox
+                                            checked={(formik.values as any)[item.field]}
+                                            onChange={(e) => formik.setFieldValue(item.field, e.target.checked)}
+                                            sx={{ "&.Mui-checked": { color: "#4F46E5" } }}
+                                        />
+                                    }
+                                    label={
+                                        <Typography variant="body2" sx={{ color: "#334155" }}>
+                                            {item.label}
+                                        </Typography>
+                                    }
+                                />
+                            </Grid>
+                        ))}
+                    </Grid>
+                </Paper>
+            </Grid>
+        </Grid>
+    );
+
+    return (
+        <FormikProvider value={formik}>
+            <PageContent>
+                <PageHead
+                    primary="Checklist for Payment of Contractor"
+                    back={<DescriptionOutlined />}
+                    secondary={
+                        <Button
+                            variant="contained"
+                            startIcon={formik.isSubmitting ? <CircularProgress size={18} color="inherit" /> : <Save />}
+                            onClick={() => formik.handleSubmit()}
+                            disabled={formik.isSubmitting}
+                            sx={{
+                                px: 3,
+                                borderRadius: "10px",
+                                textTransform: "none",
+                                fontWeight: 600,
+                                backgroundColor: "#4F46E5",
+                                "&:hover": { backgroundColor: "#4338CA" },
+                            }}
+                        >
+                            {formik.isSubmitting ? "Saving..." : "Save Checklist"}
+                        </Button>
+                    }
+                />
+
+                <Card sx={{ mx: 2, mb: 2, p: 2, borderRadius: "16px", overflow: "visible" }}>
+                    {/* Stepper */}
+                    <Stepper
+                        activeStep={activeStep}
+                        alternativeLabel
+                        nonLinear
                         sx={{
-                            px: 4,
-                            py: 1.2,
-                            borderRadius: "10px",
-                            textTransform: "none",
-                            fontWeight: 600,
-                            backgroundColor: "#4F46E5",
-                            "&:hover": { backgroundColor: "#4338CA" },
+                            mb: 3,
+                            "& .MuiStepLabel-label": { fontSize: "12px", fontWeight: 600 },
+                            "& .MuiStepIcon-root.Mui-active": { color: "#4F46E5" },
+                            "& .MuiStepIcon-root.Mui-completed": { color: "#10b981" },
                         }}
                     >
-                        {formik.isSubmitting ? (isUpdate ? "Updating..." : "Saving...") : isUpdate ? "Update" : "Save"}
-                    </Button>
-                }
-            />
+                        {STEPS.map((label, index) => (
+                            <Step key={label}>
+                                <StepButton onClick={() => setActiveStep(index)}>
+                                    <StepLabel>{label}</StepLabel>
+                                </StepButton>
+                            </Step>
+                        ))}
+                    </Stepper>
+
+                    {/* Step Content */}
+                    <Box sx={{
+                        minHeight: "50vh",
+                        maxHeight: "calc(100vh - 280px)",
+                        overflowY: "auto",
+                        px: 1,
+                        pb: 2,
+                    }}>
+                        {renderStepContent(activeStep)}
+                    </Box>
+
+                    {/* Navigation Buttons */}
+                    <Box sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        pt: 2,
+                        borderTop: "1px solid #e2e8f0",
+                    }}>
+                        <Button
+                            variant="outlined"
+                            startIcon={<ArrowBack />}
+                            onClick={handleBack}
+                            disabled={activeStep === 0}
+                            sx={{ borderRadius: "10px", textTransform: "none" }}
+                        >
+                            Previous
+                        </Button>
+
+                        <Typography variant="body2" sx={{ color: "#94a3b8", alignSelf: "center" }}>
+                            Step {activeStep + 1} of {STEPS.length}
+                        </Typography>
+
+                        {activeStep < STEPS.length - 1 ? (
+                            <Button
+                                variant="contained"
+                                endIcon={<ArrowForward />}
+                                onClick={handleNext}
+                                sx={{
+                                    borderRadius: "10px",
+                                    textTransform: "none",
+                                    backgroundColor: "#4F46E5",
+                                    "&:hover": { backgroundColor: "#4338CA" },
+                                }}
+                            >
+                                Next
+                            </Button>
+                        ) : (
+                            <Button
+                                variant="contained"
+                                startIcon={formik.isSubmitting ? <CircularProgress size={18} color="inherit" /> : <CheckCircleOutline />}
+                                onClick={() => formik.handleSubmit()}
+                                disabled={formik.isSubmitting}
+                                sx={{
+                                    borderRadius: "10px",
+                                    textTransform: "none",
+                                    fontWeight: 600,
+                                    backgroundColor: "#10b981",
+                                    "&:hover": { backgroundColor: "#059669" },
+                                }}
+                            >
+                                {formik.isSubmitting ? "Submitting..." : "Submit Checklist"}
+                            </Button>
+                        )}
+                    </Box>
+                </Card>
+            </PageContent>
         </FormikProvider>
     );
 };
