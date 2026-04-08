@@ -81,9 +81,7 @@ const MASTER_CARDS = [
         icon: <SettingsInputComponent />,
         description: "Pump details, codes, and repair tracking",
         gradient: "linear-gradient(135deg, #6366f1 0%, #4338ca 100%)", // Indigo
-        tag: "Active Pumps",
-        tagColor: "#0ea5e9",
-        path: `/admin${NAVIGATE_MASTER.MASTERS}${NAVIGATE_MASTER.POWERPUMP_MASTER}`,
+        path: `/admin${NAVIGATE_MASTER.MASTERS}${NAVIGATE_MASTER.WATERTANK_MASTER}`,
     },
     {
         id: "panel-grants",
