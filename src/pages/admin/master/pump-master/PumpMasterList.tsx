@@ -27,8 +27,8 @@ const headCells = [
   { id: "pump_name", label: "Pump Name", width: 200 },
   { id: "pump_code", label: "Pump Code", width: 150 },
   { id: "capacity", label: "Capacity", width: 120 },
-  { id: "installation_date", label: "Installation Date", width: 180 },
-  { id: "location_id", label: "Location", width: 150 },
+  { id: "installation_date", label: "Date", width: 180 },
+  { id: "location_name", label: "Location", width: 150 },
   { id: "status", label: "Status", width: 120 },
   { id: "action", label: "Action", width: 200 },
 ];
@@ -132,7 +132,7 @@ const PumpMasterList = () => {
         dialogType: "DeleteDialog",
         title: `Delete ${row.pump_name}`,
         payload: {
-          endpoint: "masters/power-pump/delete",
+          endpoint: "master/power-pump/delete",
           requestData: { id: row.id },
           successMessage: "Power Pump deleted successfully",
           refreshModule: "PowerPumpRefresh",
