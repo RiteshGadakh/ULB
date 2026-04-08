@@ -14,6 +14,9 @@ export const OfficerMasterDeleteService = (payload: { id: number }) => handlePos
 export const OfficerMasterListService = (payload: any) => handlePostRequest<any>('/master/officer/list', payload, ULB_PATNA_API_SERVER_URL);
 export const CreateUpdateOfficerMasterService = (payload: any, isUpdate: boolean) => handlePostRequest<any>(isUpdate ? "/master/officer/update" : '/master/officer/create', payload, ULB_PATNA_API_SERVER_URL);
 
+export const ContractorMasterListService = (payload: any) => handlePostRequest<any>('/master/contractor-details/list', payload, ULB_PATNA_API_SERVER_URL);
+export const CreateContractorMasterService = (payload: any, isUpdate: boolean) => handlePostRequest<any>(isUpdate ? "/master/contractor-details/update" : '/master/contractor-details/create', payload, ULB_PATNA_API_SERVER_URL, { headers: { "Content-Type": "multipart/form-data", }, });
+
 export const CommentMasterListService = (payload: Payload) => handlePostRequest<CommentResponse>('master/comment/list', payload, ULB_PATNA_API_SERVER_URL);
 export const CommentMasterCreateService = (payload: Payload) => handlePostRequest<any>('master/comment/create', payload, ULB_PATNA_API_SERVER_URL);
 export const CommentMasterUpdateService = (payload: Payload) => handlePostRequest<any>('master/comment/update', payload, ULB_PATNA_API_SERVER_URL);
@@ -33,3 +36,26 @@ export const PowerPumpListService = (payload: any) => handlePostRequest<any>('ma
 export const PowerPumpCreateService = (payload: any) => handlePostRequest<any>('master/power-pump/create', payload, ULB_PATNA_API_SERVER_URL);
 export const PowerPumpUpdateService = (payload: any) => handlePostRequest<any>('master/power-pump/update', payload, ULB_PATNA_API_SERVER_URL);
 export const PowerPumpDeleteService = (payload: { id: number }) => handlePostRequest<any>('master/power-pump/delete', payload, ULB_PATNA_API_SERVER_URL);
+
+export const FixedAssetListService = (payload: any) => handlePostRequest<any>('master/fixed-asset/list', payload, ULB_PATNA_API_SERVER_URL);
+export const CreateFixedAssetService = (payload: any, isUpdate: boolean) => handlePostRequest( isUpdate ? "/master/fixed-asset/update" : "/master/fixed-asset/create", payload, ULB_PATNA_API_SERVER_URL);
+
+export const DepartmentMasterListService = (payload: any) => handlePostRequest<any>('master/department/list', payload, ULB_PATNA_API_SERVER_URL);
+export const CreateDepartmentMasterService = (payload: any, isUpdate: boolean) => handlePostRequest( isUpdate ? "/master/department/update" : "/master/department/create", payload, ULB_PATNA_API_SERVER_URL);
+
+export const LocationMasterListService = (payload: any) => handlePostRequest<any>('master/location/list', payload, ULB_PATNA_API_SERVER_URL);
+export const CreateLocationMasterService = (payload: any, isUpdate: boolean) => handlePostRequest( isUpdate ? "/master/location/update" : "/master/location/create", payload, ULB_PATNA_API_SERVER_URL);
+
+export const ManpowerApprovalListService = (payload: any) => handlePostRequest<any>('/master/manpower-approval/list', payload, ULB_PATNA_API_SERVER_URL);
+export const CreateManpowerApprovalMasterService = (payload: any, isUpdate: boolean) => handlePostRequest( isUpdate ? "/master/manpower-approval/update" : "/master/manpower-approval/create", payload, ULB_PATNA_API_SERVER_URL, { headers: { "Content-Type": "multipart/form-data", }, });
+
+export const GrantRegisterListService = (payload: any) => handlePostRequest<any>('/master/grant-register/listing', payload, ULB_PATNA_API_SERVER_URL);
+export const CreateGrantRegisterMasterService = (payload: any, isUpdate: boolean) => handlePostRequest( isUpdate ? "/master/grant-register/update" : "/master/grant-register/create", payload, ULB_PATNA_API_SERVER_URL, { headers: { "Content-Type": "multipart/form-data", }, });
+
+export const ActsRulesListService = (payload: any) => handlePostRequest<any>('/master/acts-rules-pwd-sor/listing', payload, ULB_PATNA_API_SERVER_URL);
+export const CreateActsRulesMasterService = (payload: any, isUpdate: boolean) => handlePostRequest( isUpdate ? "/master/acts-rules-pwd-sor/update" : "/master/acts-rules-pwd-sor/create", payload, ULB_PATNA_API_SERVER_URL, { headers: { "Content-Type": "multipart/form-data", }, });
+
+
+
+
+

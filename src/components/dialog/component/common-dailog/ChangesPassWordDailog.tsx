@@ -6,11 +6,11 @@ import * as Yup from 'yup';
 
 import { TextField, Button, Box, Grid, IconButton, InputAdornment, Avatar, Typography } from '@mui/material';
 import { CheckCircleOutline, RemoveRedEyeOutlined, VisibilityOffOutlined, LockOutlined } from '@mui/icons-material';
-
-import { closeDialog } from '../../../redux/reducer/dialogSlice';
-import GlobalDialogContent from '../GlobalDialogContent';
-import { ChangeUserPasswordService } from '../../../utils/services/user.service';
+import { ChangeUserPasswordService } from '@utils/services/user.service';
 import { showSnackbar } from '@redux/reducer/snackbarMessageSlice';
+import { closeDialog } from '@redux/reducer/dialogSlice';
+import GlobalDialogContent from '@components/dialog/GlobalDialogContent';
+
 
 interface ChangePasswordForm {
     old_password: string;

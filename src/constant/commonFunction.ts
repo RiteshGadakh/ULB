@@ -14,6 +14,8 @@ export const generateBgColor = (input?: string | null): string => {
 };
 
 export const phoneRegex = /^(?:(?:\+91|91|0)[-\s]?)?[6-9]\d{9}$/;
+export const PANRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+export const GSTRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
 export const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
 export const CommonUnderDevelopement: string = "This feature is under development and will be available soon.";

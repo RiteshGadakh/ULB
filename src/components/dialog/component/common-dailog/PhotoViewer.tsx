@@ -2,7 +2,7 @@ import { Box } from "@mui/material";
 import React from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "@redux/store";
-import GlobalDialogContent from "../GlobalDialogContent";
+import GlobalDialogContent from "@components/dialog/GlobalDialogContent";
 
 const PhotoViewer: React.FC = () => {
     const payload = useSelector((state: RootState) => state.dialog.payload);

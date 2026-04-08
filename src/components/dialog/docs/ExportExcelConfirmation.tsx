@@ -5,7 +5,6 @@ import { RootState } from '../../../redux/store';
 import GlobalDialogContent from '../GlobalDialogContent';
 import { closeDialog } from '../../../redux/reducer/dialogSlice';
 import SaveAltIcon from '@mui/icons-material/SaveAlt';
-import { ImportTandaExcelService } from '@utils/services/tanda.service';
 import { showSnackbar } from '@redux/reducer/snackbarMessageSlice';
 
 const ImportExcelConfirmationDialog: React.FC = () => {
@@ -22,10 +21,11 @@ const ImportExcelConfirmationDialog: React.FC = () => {
         try {
             setLoading(true);
 
-            const response = await ImportTandaExcelService(payload);
+            // const response = await ImportTandaExcelService(payload);
+            const response = ""
 
-            if (response?.data) {
-                const blob = new Blob([response.data], {
+            if (response) {
+                const blob = new Blob([response], {
                     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                 });
 

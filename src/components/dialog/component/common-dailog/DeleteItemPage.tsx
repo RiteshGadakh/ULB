@@ -22,8 +22,8 @@ const DeleteItemsPage: React.FC<ModuleDisplayProps> = ({ height = '25vh', itemNa
         >
             <Box
                 component="img"
-                src="/logo/delete.jpg"
-                alt="No Data"
+                src="/images/3173472.jpg"
+                alt="Delete Data"
                 sx={{
                     width: 150,
                     height: 150,

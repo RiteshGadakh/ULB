@@ -16,13 +16,24 @@ const MASTER_CARDS = [
 
     },
     {
+        id: "manpower",
+        title: "Manpower Approval",
+        icon: "👷",
+        description: "Manppower Approval",
+        tag: "3 Expiring Soon",
+        tagColor: "#f59e0b",
+        gradient: "linear-gradient(135deg, #60a5fa 0%, #2563eb 100%)",
+        path: `/admin${NAVIGATE_MASTER.MASTERS}${NAVIGATE_MASTER.MANPOWER_MASTER}`,
+
+    },
+    {
         id: "panel-acts",
         title: "Acts / Rules / PWD SOR",
         icon: "📜",
         description: "Government acts, municipal rules, SOR",
         tagColor: "#3b82f6",
         gradient: "linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%)", // Purple Gradient
-        path: "/masters/acts",
+        path: `/admin${NAVIGATE_MASTER.MASTERS}${NAVIGATE_MASTER.ACTS_MASTER}`,
     },
     {
         id: "panel-officers",
@@ -52,7 +63,7 @@ const MASTER_CARDS = [
         tag: "214 Assets",
         tagColor: "#3b82f6",
         gradient: "linear-gradient(135deg, #22d3ee 0%, #0891b2 100%)", // Cyan Gradient
-        path: "/masters/assets",
+        path: `/admin${NAVIGATE_MASTER.MASTERS}${NAVIGATE_MASTER.ASSETS_MASTER}`,
     },
     {
         id: "panel-water",
@@ -82,7 +93,7 @@ const MASTER_CARDS = [
         tag: "9 Active Grants",
         tagColor: "#3b82f6",
         gradient: "linear-gradient(135deg, #fb7185 0%, #e11d48 100%)", // Rose Gradient
-        path: "/masters/grants",
+        path: `/admin${NAVIGATE_MASTER.MASTERS}${NAVIGATE_MASTER.GRANT_MASTER}`,
         fullWidth: false,
     },
     {
