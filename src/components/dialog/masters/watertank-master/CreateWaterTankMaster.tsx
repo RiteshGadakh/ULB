@@ -169,7 +169,7 @@ const CreateWaterTankMaster = () => {
                         <Grid size={{ xs: 12, md: 6 }}>
                             <FormLabel sx={labelStyles}>Location ID</FormLabel>
                             <TextField
-                                type="number"
+                                type="text"
                                 placeholder="Enter Location ID"
                                 fullWidth
                                 size="small"

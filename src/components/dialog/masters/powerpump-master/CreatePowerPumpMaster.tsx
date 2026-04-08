@@ -1,6 +1,10 @@
 import { useDispatch, useSelector } from "react-redux";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import dayjs from "dayjs";
 
 import {
     TextField,
@@ -73,8 +77,10 @@ const CreatePowerPumpMaster = () => {
             pump_name: dialogPayload?.pump_name || "",
             pump_code: dialogPayload?.pump_code || "",
             capacity: dialogPayload?.capacity || "",
-            installation_date: dialogPayload?.installation_date || "",
-            location_id: dialogPayload?.location_id || "",
+            installation_date: dialogPayload?.installation_date
+                ? dialogPayload.installation_date.split("T")[0]
+                : "",
+            location_name: dialogPayload?.location_name || "",
             status: dialogPayload?.status || "Active",
         },
         validationSchema: Yup.object({
@@ -82,7 +88,7 @@ const CreatePowerPumpMaster = () => {
             pump_code: Yup.string().required("Pump Code is required"),
             capacity: Yup.number().required("Capacity is required"),
             installation_date: Yup.string().required("Installation Date is required"),
-            location_id: Yup.number().required("Location is required"),
+            location_name: Yup.string().required("Location Name is required"),
             status: Yup.string().required("Status is required"),
         }),
         onSubmit: async (values) => {
@@ -92,7 +98,7 @@ const CreatePowerPumpMaster = () => {
                 pump_code: values.pump_code,
                 capacity: Number(values.capacity),
                 installation_date: values.installation_date,
-                location_id: Number(values.location_id),
+                location_name: values.location_name,
                 status: values.status,
             };
 
@@ -171,29 +177,46 @@ const CreatePowerPumpMaster = () => {
                         {/* Installation Date */}
                         <Grid size={{ xs: 12, md: 6 }}>
                             <FormLabel sx={labelStyles}>Installation Date</FormLabel>
-                            <TextField
-                                type="date"
-                                fullWidth
-                                size="small"
-                                {...formik.getFieldProps("installation_date")}
-                                error={formik.touched.installation_date && Boolean(formik.errors.installation_date)}
-                                helperText={formik.touched.installation_date && (formik.errors.installation_date as string)}
-                                sx={MasterTextFieldStyles}
-                                InputLabelProps={{ shrink: true }}
-                            />
+                            <LocalizationProvider dateAdapter={AdapterDayjs}>
+                                <DatePicker
+                                    value={
+                                        formik.values.installation_date
+                                            ? dayjs(formik.values.installation_date)
+                                            : null
+                                    }
+                                    onChange={(value) => {
+                                        formik.setFieldValue(
+                                            "installation_date",
+                                            value ? value.format("YYYY-MM-DD") : ""
+                                        );
+                                    }}
+                                    slotProps={{
+                                        textField: {
+                                            fullWidth: true,
+                                            size: "small",
+                                            error:
+                                                formik.touched.installation_date &&
+                                                Boolean(formik.errors.installation_date),
+                                            helperText:
+                                                formik.touched.installation_date &&
+                                                (formik.errors.installation_date as string),
+                                        },
+                                    }}
+                                />
+                            </LocalizationProvider>
                         </Grid>
 
                         {/* Location ID */}
                         <Grid size={{ xs: 12, md: 6 }}>
                             <FormLabel sx={labelStyles}>Location ID</FormLabel>
                             <TextField
-                                type="number"
+                                type="text"
                                 placeholder="Enter Location ID"
                                 fullWidth
                                 size="small"
-                                {...formik.getFieldProps("location_id")}
-                                error={formik.touched.location_id && Boolean(formik.errors.location_id)}
-                                helperText={formik.touched.location_id && (formik.errors.location_id as string)}
+                                {...formik.getFieldProps("location_name")}
+                                error={formik.touched.location_name && Boolean(formik.errors.location_name)}
+                                helperText={formik.touched.location_name && (formik.errors.location_name as string)}
                                 sx={MasterTextFieldStyles}
                             />
                         </Grid>
