@@ -116,7 +116,7 @@ const ArcticLoader = () => {
                     animation: 'text-reveal 1.5s forwards cubic-bezier(0.16, 1, 0.3, 1)',
                     textIndent: '10px'
                 }}>
-                    ULB PATANA
+                    ULB Patna
                 </div>
 
                 {/* Minimalist Bar */}

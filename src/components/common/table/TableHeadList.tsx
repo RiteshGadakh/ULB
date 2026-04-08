@@ -56,7 +56,7 @@ const TableHeadList = ({ headCells }: TableHeadListProps) => {
                                     sx={{
                                         fontWeight: 600,
                                         textTransform: "uppercase",
-                                        letterSpacing: "0.08rem", // Slightly wider for that premium "Patana" look
+                                        letterSpacing: "0.08rem", // Slightly wider for that premium "Patna" look
                                         color: TEXT_COLOR,
                                         whiteSpace: 'nowrap',
                                     }}

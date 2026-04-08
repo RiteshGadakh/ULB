@@ -118,12 +118,12 @@ export default function AdminTopBar() {
                         <IconButton size='medium' color='primary' onClick={() => setIsDashboardDrawerOpened()}>
                             <MenuIcon fontSize='large' />
                         </IconButton>
-                        <img src={'/logo/ulb-logo.png'} alt="ULB Patana Logo" style={{ width: isDesktop ? 60 : 42, height: isDesktop ? 60 : 42, borderRadius:'50%', }} />
+                        <img src={'/logo/ulb-logo.png'} alt="ULB Patna Logo" style={{ width: isDesktop ? 60 : 42, height: isDesktop ? 60 : 42, borderRadius:'50%', }} />
                         <Box sx={{ borderRight: { xs: "none", md: `2px solid ${theme.palette.primary.main}` }, height: "35px", mx: 1 }} />
                         <Box sx={{ maxWidth: "500px", flexShrink: 1, p: { xs: 1, md: 1 } }}>
-                            <Typography variant="h6" fontWeight="bold" color={theme.palette.primary.main} sx={{ fontSize: { xs: "0.9rem", md: "1.1rem" } }}>ULB PATANA
+                            <Typography variant="h6" fontWeight="bold" color={theme.palette.primary.main} sx={{ fontSize: { xs: "0.9rem", md: "1.1rem" } }}>ULB Patna
 </Typography>
-                            <Typography variant="body2" color={theme.palette.text.secondary} sx={{ display: { xs: "0.1rem", md: "block" }, fontSize: { xs: "0.6rem", md: "0.8rem" } }}> ULB PATANA</Typography>
+                            <Typography variant="body2" color={theme.palette.text.secondary} sx={{ display: { xs: "0.1rem", md: "block" }, fontSize: { xs: "0.6rem", md: "0.8rem" } }}> ULB Patna</Typography>
                         </Box>
                     </Box>
                     <Box display="flex" alignItems="center">
