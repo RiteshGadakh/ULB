@@ -209,7 +209,7 @@ const OfficerMasterList = () => {
 
         </Grid>
 
-        <TableContainer sx={{ minHeight: 'calc(90vh - 150px)', maxHeight: 'calc(90vh - 150px)' }}>
+        <TableContainer sx={{ minHeight: 'calc(90vh - 140px)', maxHeight: 'calc(90vh - 140px)' }}>
 
           <Table stickyHeader size="small">
 

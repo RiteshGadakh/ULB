@@ -194,7 +194,7 @@ const ActsRuleMasterList = () => {
                 </Grid>
 
                 {/* 📊 Table */}
-                <TableContainer sx={{ minHeight: "60vh" }}>
+                <TableContainer sx={{ minHeight: 'calc(90vh - 140px)', maxHeight: 'calc(90vh - 140px)' }}>
                     <Table stickyHeader size="small">
                         <TableHeadList headCells={headCells} />
 

@@ -36,7 +36,7 @@ const GlobalDialogContent = ({ dialogBody, dialogFooter, isShowDialogFooter = tr
                 {dialogBody}
             </DialogContent>
             {isShowDialogFooter && (
-                <DialogActions sx={{ borderRadius: '0 0 8px 8px', px: 2, py: 1, bottom: "0", left: "0", right: "0", borderTop: '1px solid #e0e0e0', backgroundColor: '#17637C', position: "sticky", zIndex: "99" }}>
+                <DialogActions sx={{ borderRadius: '0 0 8px 8px', px: 2, py: 1, bottom: "0", left: "0", right: "0", borderTop: '1px solid #e0e0e0', position: "sticky", zIndex: "99" }}>
                     <Button variant="outlined" color='error' onClick={handleClose} endIcon={<Close />}>Cancel</Button>
                     {dialogFooter}
                 </DialogActions>

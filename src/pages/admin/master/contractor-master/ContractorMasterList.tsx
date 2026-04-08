@@ -24,6 +24,7 @@ import { GetUserListService } from "@utils/services/user.service";
 import { showSnackbar } from "@redux/reducer/snackbarMessageSlice";
 import { DatePicker } from "@mui/x-date-pickers";
 import dayjs from "dayjs";
+import { openDrawer } from "@redux/reducer/drawerSlice";
 
 const headCells = [
   { id: "sr_no", label: "Sr. No." },
@@ -141,11 +142,11 @@ const ContractorMasterList = () => {
   };
 
   const handleAdd = () => {
-    dispatch(openDialog({ title: "Add Contractor", dialogType: "CreateContractorMaster", size: "md" }));
+    dispatch(openDrawer({ title: "Add Contractor", drawerType: "CreateContractorMaster", drawerWidth: "lg" }));
   };
 
   const handleEdit = (row: any) => {
-    dispatch(openDialog({ title: "Edit Contractor", dialogType: "CreateContractorMaster", payload: row, size: "md" }));
+    dispatch(openDrawer({ title: "Edit Contractor", drawerType: "CreateContractorMaster", drawerData: row, drawerWidth: "lg" }));
   };
 
   const handleDelete = (row: any) => {
@@ -284,7 +285,7 @@ const ContractorMasterList = () => {
 
         </Grid>
 
-        <TableContainer sx={{ minHeight: '77vh', maxHeight: '77vh' }}>
+        <TableContainer sx={{ minHeight: 'calc(90vh - 140px)', maxHeight: 'calc(90vh - 140px)' }}>
           <Table stickyHeader size="small">
             <TableHeadList headCells={headCells} />
 

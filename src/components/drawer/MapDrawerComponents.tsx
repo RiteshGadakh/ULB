@@ -1,8 +1,11 @@
 
 import { lazy } from "react";
-// const ViewRegisteredUserDetails = lazy(() => import('./register-users/ViewRegisteredUserDetails'));
+const CreateContractorMaster = lazy(() => import('./master/contractor-master/CreateContractorMaster'));
 
 const MapDrawerComponents: Record<string, React.LazyExoticComponent<React.FC<any>>> = {
+
+    CreateContractorMaster,
+
 };
 
 export default MapDrawerComponents;

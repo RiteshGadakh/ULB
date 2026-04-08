@@ -207,7 +207,7 @@ const GrantRegisterList = () => {
                 </Grid>
 
                 {/* 📊 Table */}
-                <TableContainer sx={{ minHeight: "77vh" }}>
+                <TableContainer sx={{ minHeight: 'calc(90vh - 140px)', maxHeight: 'calc(90vh - 140px)' }}>
                     <Table stickyHeader size="small">
                         <TableHeadList headCells={headCells} />
 
