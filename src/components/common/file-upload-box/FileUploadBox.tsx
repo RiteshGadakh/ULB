@@ -1,7 +1,8 @@
 import { labelStyles } from "@constant/commonFunction";
-import { Box, Button, FormLabel, Typography, IconButton, } from "@mui/material";
-import { CloudUpload, InsertDriveFile, Close, Visibility, } from "@mui/icons-material";
+import { Close, CloudUpload, Visibility } from "@mui/icons-material";
+import { Box, FormLabel, IconButton, Typography } from "@mui/material";
 import { useState } from "react";
+
 
 interface FileUploadBoxProps {
     label: string;
@@ -11,15 +12,8 @@ interface FileUploadBoxProps {
     acceptedFormats?: string;
     maxSizeMB?: number;
 }
+const FileUploadBox = ({ label, field, formik, existingFileUrl, acceptedFormats = "*", maxSizeMB = 30 }: FileUploadBoxProps) => {
 
-const FileUploadBox = ({
-    label,
-    field,
-    formik,
-    existingFileUrl,
-    acceptedFormats = "*",
-    maxSizeMB = 30
-}: FileUploadBoxProps) => {
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const file = formik.values[field];
 
@@ -38,8 +32,7 @@ const FileUploadBox = ({
         formik.setFieldValue(field, selectedFile);
 
         if (isImage(selectedFile.name)) {
-            const url = URL.createObjectURL(selectedFile);
-            setPreviewUrl(url);
+            setPreviewUrl(URL.createObjectURL(selectedFile));
         } else {
             setPreviewUrl(null);
         }
@@ -49,14 +42,10 @@ const FileUploadBox = ({
         e.stopPropagation();
         formik.setFieldValue(field, null);
         setPreviewUrl(null);
-
-        const input = document.getElementById(field) as HTMLInputElement;
-        if (input) input.value = "";
     };
 
     const handleView = (e: React.MouseEvent) => {
         e.stopPropagation();
-
         if (file instanceof File) {
             window.open(URL.createObjectURL(file), "_blank");
         } else if (existingFileUrl) {
@@ -64,19 +53,8 @@ const FileUploadBox = ({
         }
     };
 
-    const hasNewFile = file instanceof File;
-    const hasExistingFile = !hasNewFile && existingFileUrl;
-
-    const fileName = hasNewFile
-        ? file.name
-        : hasExistingFile
-            ? existingFileUrl?.split("/").pop()
-            : null;
-
-    const imageUrl =
-        previewUrl || (hasExistingFile ? existingFileUrl : null);
-
-    const showImage = imageUrl && isImage(fileName || "");
+    const hasFile = file || existingFileUrl;
+    const fileName = file?.name || existingFileUrl?.split("/").pop();
 
     return (
         <Box>
@@ -85,17 +63,25 @@ const FileUploadBox = ({
             <Box
                 onClick={() => document.getElementById(field)?.click()}
                 sx={{
-                    border: "2px dashed #cbd5e1",
+                    height: 48, // ✅ same as TextField
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    px: 2,
                     borderRadius: "12px",
-                    textAlign: "center",
+                    border: "1px solid #e2e8f0",
+                    backgroundColor: "#f8fafc",
                     cursor: "pointer",
-                    p: 2,
-                    background: "#f8fafc",
-                    position: "relative",
-                    transition: "0.3s",
+                    transition: "all 0.25s ease",
+
                     "&:hover": {
-                        borderColor: "#3b82f6",
-                        background: "#eff6ff",
+                        backgroundColor: "#ffffff",
+                        boxShadow: "0 6px 18px rgba(0,0,0,0.06)",
+                    },
+
+                    "&:focus-within": {
+                        border: "2px solid #6366f1",
+                        boxShadow: "0 6px 18px rgba(99,102,241,0.15)",
                     },
                 }}
             >
@@ -107,75 +93,55 @@ const FileUploadBox = ({
                     onChange={handleFileChange}
                 />
 
-                {!fileName && (
-                    <>
-                        <CloudUpload sx={{ fontSize: 40, color: "#94a3b8" }} />
-                        <Typography fontSize={13}>
-                            Click to upload {label}
-                        </Typography>
-                        <Typography variant="caption">
-                            Max {maxSizeMB}MB
-                        </Typography>
-                    </>
-                )}
+                {/* LEFT SIDE */}
+                <Box display="flex" alignItems="center" gap={1}>
+                    <CloudUpload sx={{ fontSize: 20, color: "#64748b" }} />
 
-                {fileName && (
-                    <Box sx={{ position: "relative" }}>
-                        {showImage ? (
-                            <InsertDriveFile
-                            sx={{ fontSize: 50, color: "#3b82f6" }}
-                        />
-                        ) : (
-                            <InsertDriveFile
-                                sx={{ fontSize: 50, color: "#3b82f6" }}
-                            />
-                        )}
+                    <Typography
+                        sx={{
+                            fontSize: "13px",
+                            color: hasFile ? "#0f172a" : "#94a3b8",
+                            fontWeight: hasFile ? 600 : 500,
+                            maxWidth: 150,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                        }}
+                    >
+                        {fileName || `Upload ${label}`}
+                    </Typography>
+                </Box>
 
-                        <Box
-                            sx={{
-                                position: "absolute",
-                                top: 8,
-                                right: 8,
-                                display: "flex",
-                                gap: 1,
-                            }}
-                        >
-                            <IconButton size="small" onClick={handleView}>
-                                <Visibility fontSize="small" color="info" />
-                            </IconButton>
+                {/* RIGHT ACTIONS */}
+                {hasFile && (
+                    <Box display="flex" gap={0.5}>
+                        <IconButton size="small" onClick={handleView}>
+                            <Visibility fontSize="small" />
+                        </IconButton>
 
-                            <IconButton size="small" onClick={handleRemove}>
-                                <Close fontSize="small" />
-                            </IconButton>
-                        </Box>
-
-                        {/* FILE NAME */}
-                        <Typography
-                            variant="body2"
-                            sx={{
-                                mt: 1,
-                                fontWeight: 600,
-                                wordBreak: "break-word",
-                            }}
-                        >
-                            {fileName}
-                        </Typography>
-
-                        {/* SIZE */}
-                        {hasNewFile && (
-                            <Typography variant="caption">
-                                {(file.size / 1024).toFixed(1)} KB
-                            </Typography>
-                        )}
+                        <IconButton size="small" onClick={handleRemove}>
+                            <Close fontSize="small" />
+                        </IconButton>
                     </Box>
                 )}
             </Box>
+
+            {/* FILE SIZE */}
+            {file instanceof File && (
+                <Typography
+                    variant="caption"
+                    sx={{ ml: 0.5, color: "#64748b" }}
+                >
+                    {(file.size / 1024).toFixed(1)} KB
+                </Typography>
+            )}
+
             {/* ERROR */}
             {formik.touched[field] && formik.errors[field] && (
-                    <Typography color="error" variant="caption">
-                        {formik.errors[field]}
-                    </Typography>
-                )}
+                <Typography color="error" variant="caption" sx={{ ml: 0.5 }}>
+                    {formik.errors[field]}
+                </Typography>
+            )}
         </Box>
     );
 };

@@ -1,5 +1,4 @@
-import { Card, CardHeader, Grid, keyframes, Paper, styled, Typography, useTheme } from "@mui/material";
-import React from "react";
+import { Box, Card, CardHeader, Collapse, Grid, IconButton, keyframes, Paper, Stack, styled, Typography, useTheme } from "@mui/material";
 
 export const StyledCard = styled(Card)(({ theme }) => ({
     boxShadow: theme.shadows[2],

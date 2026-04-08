@@ -22,11 +22,12 @@ const GlobalDialogContent = ({ dialogBody, dialogFooter, isShowDialogFooter = tr
     return (
         <Box >
             {!isFullScreen && (
-                <DialogTitle sx={{ borderRadius: '8px 8px 0 0', fontWeight: 'bold', fontSize: '24px', color: 'grey.800', borderBottom: '1px solid #e0e0e0', backgroundColor: '#f5f5f5', padding: '10px', position: "sticky", zIndex: "99", top: "0" }} >
+            // className="bg-[#17637C] text-white p-3 font-semibold border-r border-b border-white/20"
+                <DialogTitle sx={{ borderRadius: '8px 8px 0 0', fontWeight: 'bold', fontSize: '24px', color: 'gray.800', borderBottom: '1px solid #e0e0e0', backgroundColor: '#17637C', padding: '10px', position: "sticky", zIndex: "99", top: "0" }} >
                     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <Typography variant="h5" sx={{ fontWeight: '600', color: '#333' }}>{title ?? "-"}</Typography>
+                        <Typography variant="h5" sx={{ fontWeight: '600', color: '#fff' }}>{title ?? "-"}</Typography>
                         <IconButton size="small" onClick={handleClose}>
-                            <Close sx={{ fontSize: 24, color: 'grey.700', transition: 'color 0.3s', '&:hover': { color: 'red' } }} />
+                            <Close sx={{ fontSize: 24, color: '#fff', transition: 'color 0.3s', '&:hover': { color: 'red' } }} />
                         </IconButton>
                     </Box>
                 </DialogTitle>
@@ -35,7 +36,7 @@ const GlobalDialogContent = ({ dialogBody, dialogFooter, isShowDialogFooter = tr
                 {dialogBody}
             </DialogContent>
             {isShowDialogFooter && (
-                <DialogActions sx={{ borderRadius: '0 0 8px 8px', px: 2, py: 1, bottom: "0", left: "0", right: "0", borderTop: '1px solid #e0e0e0', position: "sticky", zIndex: "99" }}>
+                <DialogActions sx={{ borderRadius: '0 0 8px 8px', px: 2, py: 1, bottom: "0", left: "0", right: "0", borderTop: '1px solid #e0e0e0', backgroundColor: '#17637C', position: "sticky", zIndex: "99" }}>
                     <Button variant="outlined" color='error' onClick={handleClose} endIcon={<Close />}>Cancel</Button>
                     {dialogFooter}
                 </DialogActions>

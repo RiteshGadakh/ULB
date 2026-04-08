@@ -11,9 +11,14 @@ import {
     FormLabel,
     Box,
     Autocomplete,
+    Typography,
+    Badge,
+    CardHeader,
+    Card,
+    Divider,
 } from "@mui/material";
-import { Save } from "@mui/icons-material";
-import { DatePicker, LocalizationProvider } from "@mui/x-date-pickers";
+import { AccountBalance, Description, Groups2, ReceiptLong, Save } from "@mui/icons-material";
+import { CalendarIcon, DatePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
 
@@ -28,6 +33,7 @@ import { CreateContractorMasterService } from "@utils/services/master.service";
 import { GetUserListService } from "@utils/services/user.service";
 
 export interface ContractorFormValues {
+    contractor_name: string;
     registration_certificate_date: string;
     remarks: string;
     is_electrical_certificate: string;
@@ -58,6 +64,7 @@ const CreateContractorMaster = () => {
     const formik = useFormik<ContractorFormValues>({
         enableReinitialize: true,
         initialValues: {
+            contractor_name: dialogPayload?.contractor_name || "",
             registration_certificate_date: dialogPayload?.registration_certificate_date || "",
             remarks: dialogPayload?.remarks || "",
             is_electrical_certificate: dialogPayload?.is_electrical_certificate || "1",
@@ -78,6 +85,7 @@ const CreateContractorMaster = () => {
             other_doc: dialogPayload?.other_doc || null,
         },
         validationSchema: Yup.object({
+            contractor_name: Yup.string().required("Contractor name is required"),
             registration_certificate_date: Yup.string()
                 .required("Registration certificate date is required"),
 
@@ -177,184 +185,277 @@ const CreateContractorMaster = () => {
 
     const renderDatePicker = (label: string, field: keyof ContractorFormValues) => (
         <Grid size={{ xs: 12, md: 6 }}>
-          <FormLabel sx={labelStyles}>{label}</FormLabel>
-          <DatePicker
-            value={formik.values[field] ? dayjs(formik.values[field] as string) : null}
-            onChange={(val) =>
-              formik.setFieldValue(field, val ? val.format("YYYY-MM-DD") : "")
-            }
-            slotProps={{
-              textField: {
-                fullWidth: true,
-                size: "small",
-                name: field,
-                onBlur: formik.handleBlur,
-                sx: MasterTextFieldStyles,
-                error: formik.touched[field] && Boolean(formik.errors[field]),
-                helperText: (formik.touched[field] && formik.errors[field]) as string,
-              },
-            }}
-          />
+            <FormLabel sx={labelStyles}>{label}</FormLabel>
+            <DatePicker
+                value={formik.values[field] ? dayjs(formik.values[field] as string) : null}
+                onChange={(val) =>
+                    formik.setFieldValue(field, val ? val.format("YYYY-MM-DD") : "")
+                }
+                slotProps={{
+                    textField: {
+                        fullWidth: true,
+                        size: "small",
+                        name: field,
+                        onBlur: formik.handleBlur,
+                        sx: MasterTextFieldStyles,
+                        error: formik.touched[field] && Boolean(formik.errors[field]),
+                        helperText: (formik.touched[field] && formik.errors[field]) as string,
+                    },
+                }}
+            />
         </Grid>
-      );
+    );
+
 
     return (
         <LocalizationProvider dateAdapter={AdapterDayjs}>
             <GlobalDialogContent
                 dialogBody={
                     <Box sx={{ p: 1 }}>
-                        <Grid container spacing={2}>
 
-                            {/* ULB ID */}
-                            <Grid size={{ xs: 12, md: 6 }}>
-                                <FormLabel sx={labelStyles}>ULB ID</FormLabel>
-                                <Autocomplete
-                                    options={userList || []}
-                                    getOptionLabel={(option) => option.name || ""}
-                                    value={userList?.find((item: any) => item.id === formik.values.ulb_id) || null}
-                                    onChange={(event, newValue) => {
-                                        formik.setFieldValue("ulb_id", newValue ? newValue.id : "");
-                                    }}
-                                    onBlur={() => formik.setFieldTouched("ulb_id", true)}
-                                    renderInput={(params) => (
-                                        <TextField
-                                            {...params}
-                                            size="small"
-                                            placeholder="Select ULB ID"
-                                            sx={MasterTextFieldStyles}
-                                            error={formik.touched.ulb_id && !!formik.errors.ulb_id}
-                                            helperText={formik.touched.ulb_id && formik.errors.ulb_id}
-                                        />
-                                    )}
-                                />
-                            </Grid>
+                        {/* 🔹 ULB SECTION */}
+                        <Card sx={{ borderRadius: 2, p: 2, mt: 2, boxShadow: "0px 6px 24px rgba(0,0,0,0.12)" }}>
+                            <CardHeader
+                                title={
+                                    <Box display="flex" alignItems="center" gap={1}>
+                                        <AccountBalance sx={{ fontSize: 25 }} />
+                                        <Typography variant="h6" fontWeight="bold" sx={{ fontSize: 15 }}>
+                                            ULB Details
+                                        </Typography>
+                                    </Box>
+                                }
+                                sx={{ px: 0, py: 1.5 }}
+                            />
+                            <Divider sx={{ mb: 2 }} />
 
-                            {/* PAN No */}
-                            <Grid size={{ xs: 12, md: 6 }}>
-                                <FormLabel sx={labelStyles}>PAN No</FormLabel>
-                                <TextField
-                                    fullWidth
-                                    name="pan_no"
-                                    size="small"
-                                    placeholder="Enter PAN"
-                                    value={formik.values.pan_no}
-                                    onChange={(e) => {
-                                        formik.setFieldValue("pan_no", e.target.value.toUpperCase());
-                                    }}
-                                    onBlur={formik.handleBlur}
-                                    sx={MasterTextFieldStyles}
-                                    error={formik.touched.pan_no && !!formik.errors.pan_no}
-                                    helperText={formik.touched.pan_no && formik.errors.pan_no}
-                                />
+                            <Grid container spacing={2}>
+                                <Grid size={{ xs: 12, md: 6 }}>
+                                    <FormLabel sx={labelStyles}>Contractor Name</FormLabel>
+                                    <TextField
+                                        fullWidth
+                                        name="contractor_name"
+                                        placeholder="Enter Contractor Name"
+                                        value={formik.values.contractor_name}
+                                        onChange={formik.handleChange}
+                                        sx={MasterTextFieldStyles}
+                                        error={formik.touched.contractor_name && !!formik.errors.contractor_name}
+                                        helperText={formik.touched.contractor_name && formik.errors.contractor_name}
+                                    />
+                                </Grid>
+                                <Grid size={{ xs: 12, md: 6 }}>
+                                    <FormLabel sx={labelStyles}>ULB ID</FormLabel>
+                                    <Autocomplete
+                                        options={userList || []}
+                                        getOptionLabel={(option) => option.name || ""}
+                                        value={userList?.find((item: any) => item.id === formik.values.ulb_id) || null}
+                                        onChange={(event, newValue) => {
+                                            formik.setFieldValue("ulb_id", newValue ? newValue.id : "");
+                                        }}
+                                        renderInput={(params) => (
+                                            <TextField
+                                                {...params}
+                                                size="small"
+                                                placeholder="Select ULB"
+                                                sx={MasterTextFieldStyles}
+                                                error={formik.touched.ulb_id && !!formik.errors.ulb_id}
+                                                helperText={formik.touched.ulb_id && formik.errors.ulb_id}
+                                            />
+                                        )}
+                                    />
+                                </Grid>
                             </Grid>
+                        </Card>
 
-                            {/* GST No */}
-                            <Grid size={{ xs: 12, md: 4 }}>
-                                <FormLabel sx={labelStyles}>GST No</FormLabel>
-                                <TextField
-                                    fullWidth
-                                    name="gst_no"
-                                    size="small"
-                                    placeholder="Enter GST"
-                                    value={formik.values.gst_no}
-                                    onChange={(e) => {
-                                        formik.setFieldValue("gst_no", e.target.value.toUpperCase());
-                                    }}
-                                    onBlur={formik.handleBlur}
-                                    sx={MasterTextFieldStyles}
-                                    error={formik.touched.gst_no && !!formik.errors.gst_no}
-                                    helperText={formik.touched.gst_no && formik.errors.gst_no}
-                                />
-                            </Grid>
+                        {/* 🔹 PAN SECTION */}
+                        <Card sx={{ borderRadius: 2, p: 2, mt: 2, boxShadow: "0px 6px 24px rgba(0,0,0,0.12)" }}>
+                            <CardHeader
+                                title={
+                                    <Box display="flex" alignItems="center" gap={1}>
+                                        <Description sx={{ fontSize: 25 }} />
+                                        <Typography variant="h6" fontWeight="bold" sx={{ fontSize: 15 }}>
+                                            PAN Details
+                                        </Typography>
+                                    </Box>
+                                }
+                                sx={{ px: 0, py: 1.5 }}
+                            />
+                            <Divider sx={{ mb: 2 }} />
 
-                            {/* GST Amount */}
-                            <Grid size={{ xs: 12, md: 4 }}>
-                                <FormLabel sx={labelStyles}>GST Amount</FormLabel>
-                                <TextField
-                                    fullWidth
-                                    name="gst_amount"
-                                    size="small"
-                                    placeholder="Enter GST Amount"
-                                    value={formik.values.gst_amount}
-                                    onChange={(e) => {
-                                        const value = e.target.value.replace(/[^0-9.]/g, "");
-                                        formik.setFieldValue("gst_amount", value);
-                                    }}
-                                    onBlur={formik.handleBlur}
-                                    sx={MasterTextFieldStyles}
-                                    error={formik.touched.gst_amount && !!formik.errors.gst_amount}
-                                    helperText={formik.touched.gst_amount && formik.errors.gst_amount}
-                                />
-                            </Grid>
+                            <Grid container spacing={2}>
+                                <Grid size={{ xs: 12, md: 6 }}>
+                                    <FormLabel sx={labelStyles}>PAN No</FormLabel>
+                                    <TextField
+                                        fullWidth
+                                        name="pan_no"
+                                        placeholder="Enter PAN No."
+                                        size="small"
+                                        value={formik.values.pan_no}
+                                        onChange={(e) =>
+                                            formik.setFieldValue("pan_no", e.target.value.toUpperCase())
+                                        }
+                                        sx={MasterTextFieldStyles}
+                                        error={formik.touched.pan_no && !!formik.errors.pan_no}
+                                        helperText={formik.touched.pan_no && formik.errors.pan_no}
+                                    />
+                                </Grid>
 
-                            {/* Approved Amount */}
-                            <Grid size={{ xs: 12, md: 4 }}>
-                                <FormLabel sx={labelStyles}>Approved Amount</FormLabel>
-                                <TextField
-                                    fullWidth
-                                    name="approved_amount"
-                                    size="small"
-                                    placeholder="Enter Amount"
-                                    value={formik.values.approved_amount}
-                                    onChange={(e) => {
-                                        const value = e.target.value.replace(/[^0-9.]/g, "");
-                                        formik.setFieldValue("approved_amount", value);
-                                    }}
-                                    onBlur={formik.handleBlur}
-                                    sx={MasterTextFieldStyles}
-                                    error={formik.touched.approved_amount && !!formik.errors.approved_amount}
-                                    helperText={formik.touched.approved_amount && formik.errors.approved_amount}
-                                />
+                                <Grid size={{ xs: 12, md: 6 }}>
+                                    <FileUploadBox label="PAN File" field="pan_file" formik={formik} />
+                                </Grid>
                             </Grid>
+                        </Card>
 
-                            {/* Dates */}
-                            {renderDatePicker("Registration Date", "registration_certificate_date")}
-                            {renderDatePicker("Entry Date", "date")}
-                            {renderDatePicker("From Date", "from_date")}
-                            {renderDatePicker("To Date", "to_date")}
+                        {/* 🔹 GST SECTION */}
+                        <Card sx={{ borderRadius: 2, p: 2, mt: 2, boxShadow: "0px 6px 24px rgba(0,0,0,0.12)" }}>
+                            <CardHeader
+                                title={
+                                    <Box display="flex" alignItems="center" gap={1}>
+                                        <ReceiptLong sx={{ fontSize: 25 }} />
+                                        <Typography variant="h6" sx={{ fontSize: 15 }} fontWeight="bold">
+                                            GST Details
+                                        </Typography>
+                                    </Box>
+                                }
+                                sx={{ px: 0, py: 1.5 }}
+                            />
+                            <Divider sx={{ mb: 2 }} />
 
-                            {/* Remarks */}
-                            <Grid size={{ xs: 12 }}>
-                                <FormLabel sx={labelStyles}>Remarks</FormLabel>
-                                <TextField
-                                    fullWidth
-                                    name="remarks"
-                                    multiline
-                                    rows={2}
-                                    placeholder="Enter Remark"
-                                    value={formik.values.remarks}
-                                    onChange={formik.handleChange}
-                                    onBlur={formik.handleBlur}
-                                    sx={MasterTextFieldStyles}
-                                    error={formik.touched.remarks && !!formik.errors.remarks}
-                                    helperText={formik.touched.remarks && formik.errors.remarks}
-                                />
-                            </Grid>
+                            <Grid container spacing={2}>
+                                <Grid size={{ xs: 12, md: 4 }}>
+                                    <FormLabel sx={labelStyles}>GST No</FormLabel>
+                                    <TextField
+                                        fullWidth
+                                        name="gst_no"
+                                        placeholder="Enter GST No."
+                                        size="small"
+                                        value={formik.values.gst_no}
+                                        onChange={(e) =>
+                                            formik.setFieldValue("gst_no", e.target.value.toUpperCase())
+                                        }
+                                        sx={MasterTextFieldStyles}
+                                        error={formik.touched.gst_no && !!formik.errors.gst_no}
+                                        helperText={formik.touched.gst_no && formik.errors.gst_no}
+                                    />
+                                </Grid>
 
-                            {/* Files */}
-                            <Grid size={{ xs: 12, md: 6 }}>
-                                <FileUploadBox label="Registration Cert." field="registration_certificate" formik={formik} />
-                            </Grid>
-                            <Grid size={{ xs: 12, md: 6 }}>
-                                <FileUploadBox label="PAN File" field="pan_file" formik={formik} />
-                            </Grid>
-                            <Grid size={{ xs: 12, md: 6 }}>
-                                <FileUploadBox label="GST Doc" field="gst_doc" formik={formik} />
-                            </Grid>
-                            <Grid size={{ xs: 12, md: 6 }}>
-                                <FileUploadBox label="EPF Doc" field="epf_doc" formik={formik} />
-                            </Grid>
-                            <Grid size={{ xs: 12, md: 6 }}>
-                                <FileUploadBox label="ESIC Doc" field="esic_doc" formik={formik} />
-                            </Grid>
-                            <Grid size={{ xs: 12, md: 6 }}>
-                                <FileUploadBox label="Other Doc" field="other_doc" formik={formik} />
-                            </Grid>
+                                <Grid size={{ xs: 12, md: 4 }}>
+                                    <FormLabel sx={labelStyles}>GST Amount</FormLabel>
+                                    <TextField
+                                        fullWidth
+                                        name="gst_amount"
+                                        size="small"
+                                        placeholder="Enter GST Amount"
+                                        value={formik.values.gst_amount}
+                                        onChange={(e) =>
+                                            formik.setFieldValue(
+                                                "gst_amount",
+                                                e.target.value.replace(/[^0-9.]/g, "")
+                                            )
+                                        }
+                                        sx={MasterTextFieldStyles}
+                                        error={formik.touched.gst_amount && !!formik.errors.gst_amount}
+                                        helperText={formik.touched.gst_amount && formik.errors.gst_amount}
+                                    />
+                                </Grid>
 
+                                <Grid size={{ xs: 12, md: 4 }}>
+                                    <FormLabel sx={labelStyles}>Approved Amount</FormLabel>
+                                    <TextField
+                                        fullWidth
+                                        name="approved_amount"
+                                        placeholder="Enter Approved Amount"
+                                        size="small"
+                                        value={formik.values.approved_amount}
+                                        onChange={(e) =>
+                                            formik.setFieldValue(
+                                                "approved_amount",
+                                                e.target.value.replace(/[^0-9.]/g, "")
+                                            )
+                                        }
+                                        sx={MasterTextFieldStyles}
+                                        error={formik.touched.approved_amount && !!formik.errors.approved_amount}
+                                        helperText={formik.touched.approved_amount && formik.errors.approved_amount}
+                                    />
+                                </Grid>
+
+                                <Grid size={{ xs: 12, md: 6 }}>
+                                    <FileUploadBox label="GST Doc" field="gst_doc" formik={formik} />
+                                </Grid>
+                            </Grid>
+                        </Card>
+
+                        {/* 🔹 DATES SECTION */}
+                        <Card sx={{ borderRadius: 2, p: 2, mt: 2, boxShadow: "0px 6px 24px rgba(0,0,0,0.12)" }}>
+                            <CardHeader
+                                title={
+                                    <Box display="flex" alignItems="center" gap={1}>
+                                        <CalendarIcon sx={{ fontSize: 25 }} />
+                                        <Typography variant="h6" sx={{ fontSize: 15 }} fontWeight="bold">
+                                            Date Information
+                                        </Typography>
+                                    </Box>
+                                }
+                                sx={{ px: 0, py: 1.5 }}
+                            />
+                            <Divider sx={{ mb: 2 }} />
+
+                            <Grid container spacing={2}>
+                                {renderDatePicker("Registration Date", "registration_certificate_date")}
+                                {renderDatePicker("Entry Date", "date")}
+                                {renderDatePicker("From Date", "from_date")}
+                                {renderDatePicker("To Date", "to_date")}
+                            </Grid>
+                        </Card>
+
+                        {/* 🔹 OTHER DOCS */}
+                        <Card sx={{ borderRadius: 2, p: 2, mt: 2, boxShadow: "0px 6px 24px rgba(0,0,0,0.12)" }}>
+                            <CardHeader
+                                title={
+                                    <Box display="flex" alignItems="center" gap={1}>
+                                        <Description sx={{ fontSize: 25 }} />
+                                        <Typography variant="h6" sx={{ fontSize: 15 }} fontWeight="bold">
+                                            Other Documents
+                                        </Typography>
+                                    </Box>
+                                }
+                                sx={{ px: 0, py: 1.5 }}
+                            />
+                            <Divider sx={{ mb: 2 }} />
+
+                            <Grid container spacing={2}>
+                                <Grid size={{ xs: 12, md: 6 }}>
+                                    <FileUploadBox label="Registration Cert." field="registration_certificate" formik={formik} />
+                                </Grid>
+                                <Grid size={{ xs: 12, md: 6 }}>
+                                    <FileUploadBox label="EPF Doc" field="epf_doc" formik={formik} />
+                                </Grid>
+                                <Grid size={{ xs: 12, md: 6 }}>
+                                    <FileUploadBox label="ESIC Doc" field="esic_doc" formik={formik} />
+                                </Grid>
+                                <Grid size={{ xs: 12, md: 6 }}>
+                                    <FileUploadBox label="Other Doc" field="other_doc" formik={formik} />
+                                </Grid>
+                            </Grid>
+                        </Card>
+
+                        {/* 🔹 REMARKS */}
+                        <Grid size={{ xs: 12, md: 4 }}>
+                            <FormLabel sx={labelStyles}>Remark</FormLabel>
+                            <TextField
+                                fullWidth
+                                name="remarks"
+                                placeholder="Remark"
+                                multiline
+                                rows={2}
+                                value={formik.values.remarks}
+                                onChange={formik.handleChange}
+                                sx={MasterTextFieldStyles}
+                                error={formik.touched.remarks && !!formik.errors.remarks}
+                                helperText={formik.touched.remarks && formik.errors.remarks}
+                            />
                         </Grid>
                     </Box>
                 }
-
                 dialogFooter={
                     <Button
                         variant="contained"
@@ -366,7 +467,7 @@ const CreateContractorMaster = () => {
                     </Button>
                 }
             />
-        </LocalizationProvider>
+        </LocalizationProvider >
     );
 };
 
