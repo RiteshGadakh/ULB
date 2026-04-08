@@ -1,13 +1,12 @@
-import { Theme } from '@emotion/react';
-import { SxProps, TableCell, TableCellProps } from '@mui/material';
-import React, { ReactNode } from 'react';
-import dayjs from 'dayjs';
+import type { Theme } from '@emotion/react';
+import { type SxProps, TableCell, type TableCellProps } from '@mui/material';
+import React, { type ReactNode } from 'react';
 
 interface StyleTableCellProps extends TableCellProps {
     children?: ReactNode;
     formatDate?: boolean;
     textOverflow?: boolean;
-    dateFormat?: 'short' | 'long' | string; // string allows custom dayjs format
+    dateFormat?: string;
     sx?: SxProps<Theme>;
 }
 
@@ -15,30 +14,29 @@ const StyleTableCell: React.FC<StyleTableCellProps> = ({
     children,
     formatDate = false,
     textOverflow = true,
-    dateFormat = 'DD MMM YYYY', // default short format
+    dateFormat = 'short',
     sx = {},
     ...props
 }) => {
-    const formatDateValue = (date: string | number | Date) => {
-        const parsed = dayjs(date);
-        if (!parsed.isValid()) return 'Invalid Date';
+    const formatDateValue = (date: Date | string | number) => {
+        const parsedDate = date instanceof Date ? date : new Date(date);
 
-        // Determine format
-        let formatStr: string;
-        if (dateFormat === 'short') formatStr = 'DD MMM YYYY';
-        else if (dateFormat === 'long') formatStr = 'ddd, DD MMM YYYY';
-        else formatStr = dateFormat; // custom format
+        if (isNaN(parsedDate.getTime())) return 'Invalid Date';
 
-        return parsed.format(formatStr);
+        // Format: DD-MM-YYYY
+        const day = parsedDate.getDate().toString().padStart(2, '0');
+        const month = (parsedDate.getMonth() + 1).toString().padStart(2, '0');
+        const year = parsedDate.getFullYear();
+
+        return `${day}/${month}/${year}`;
     };
+
 
     let content = children;
 
-    if (
-        formatDate &&
-        (typeof children === 'string' || typeof children === 'number' || children instanceof Date)
-    ) {
-        content = formatDateValue(children);
+    if (formatDate && (typeof children === 'string' || typeof children === 'number' || children instanceof Date)) {
+        const date = new Date(children);
+        content = isNaN(date.getTime()) ? 'Invalid Date' : formatDateValue(date);
     }
 
     return (
@@ -47,6 +45,9 @@ const StyleTableCell: React.FC<StyleTableCellProps> = ({
                 overflow: textOverflow ? 'hidden' : 'visible',
                 textOverflow: textOverflow ? 'ellipsis' : 'clip',
                 whiteSpace: 'nowrap',
+                border: '1px solid',
+                // borderRight: '1px solid',
+                borderColor: 'grey.300',
                 ...sx,
             }}
             {...props}
