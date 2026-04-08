@@ -14,6 +14,7 @@ const CommentMasterList = lazy(() => import('@pages/admin/master/comment/Comment
 const VehicalMasterList = lazy(() => import('@pages/admin/master/vehical-master/VehicalMasterList'))
 const WaterTankList = lazy(() => import('@pages/admin/master/watertank-master/WaterTankList'))
 import PumpMasterList from '@pages/admin/master/pump-master/PumpMasterList';
+import LocationMasterList from '@pages/admin/master/location-master/LocationMasterList';
 const FixedAssetList = lazy(() => import('@pages/admin/master/fix-assets/FixAssetsList'))
 const ManpowerApprovalList = lazy(() => import('@pages/admin/master/man-power-approval-master/ManpowerApprovalList'))
 const GrantRegisterList = lazy(() => import('@pages/admin/master/gant-register/GrantRegisterList'))
@@ -37,6 +38,7 @@ const MastersRoute = () => {
                 <Route path={NAVIGATE_MASTER.MANPOWER_MASTER} element={<ManpowerApprovalList/>} />
                 <Route path={NAVIGATE_MASTER.GRANT_MASTER} element={<GrantRegisterList/>} />
                 <Route path={NAVIGATE_MASTER.ACTS_MASTER} element={<ActsRuleMasterList/>} />
+                <Route path={NAVIGATE_MASTER.LOCATION_MASTER} element={<LocationMasterList/>} />
 
             </Routes>
 

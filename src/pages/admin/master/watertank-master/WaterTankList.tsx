@@ -41,6 +41,7 @@ import { WaterTankListService } from "@utils/services/master.service";
 
 // ------------------ TABLE HEAD ------------------
 const headCells = [
+  { id: "sr_no", label: "Sr. No." ,width:50},
   { id: "tank_name", label: "Tank Name", width: 200 },
   { id: "tank_code", label: "Tank Code", width: 150 },
   { id: "capacity", label: "Capacity", width: 120 },
@@ -241,8 +242,9 @@ const WaterTankList = () => {
 
             {!loading && waterTanks.length > 0 && (
               <TableBody>
-                {waterTanks.map((row) => (
+                {waterTanks.map((row,index) => (
                   <TableRow key={row.id} hover>
+                    <StyleTableCell>{index + 1}</StyleTableCell>
                     <StyleTableCell>{row.tank_name}</StyleTableCell>
                     <StyleTableCell>{row.tank_code}</StyleTableCell>
                     <StyleTableCell>{row.capacity} L</StyleTableCell>

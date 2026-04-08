@@ -43,8 +43,8 @@ export const CreateFixedAssetService = (payload: any, isUpdate: boolean) => hand
 export const DepartmentMasterListService = (payload: any) => handlePostRequest<any>('master/department/list', payload, ULB_PATNA_API_SERVER_URL);
 export const CreateDepartmentMasterService = (payload: any, isUpdate: boolean) => handlePostRequest( isUpdate ? "/master/department/update" : "/master/department/create", payload, ULB_PATNA_API_SERVER_URL);
 
-export const LocationMasterListService = (payload: any) => handlePostRequest<any>('master/location/list', payload, ULB_PATNA_API_SERVER_URL);
-export const CreateLocationMasterService = (payload: any, isUpdate: boolean) => handlePostRequest( isUpdate ? "/master/location/update" : "/master/location/create", payload, ULB_PATNA_API_SERVER_URL);
+export const LocationMasterListService = (payload: any) => handlePostRequest<any>('location/list', payload, ULB_PATNA_API_SERVER_URL);
+export const CreateLocationMasterService = (payload: any, isUpdate: boolean) => handlePostRequest( isUpdate ? "location/update" : "location/create", payload, ULB_PATNA_API_SERVER_URL);
 
 export const ManpowerApprovalListService = (payload: any) => handlePostRequest<any>('/master/manpower-approval/list', payload, ULB_PATNA_API_SERVER_URL);
 export const CreateManpowerApprovalMasterService = (payload: any, isUpdate: boolean) => handlePostRequest( isUpdate ? "/master/manpower-approval/update" : "/master/manpower-approval/create", payload, ULB_PATNA_API_SERVER_URL, { headers: { "Content-Type": "multipart/form-data", }, });

@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import {
   Table, TableBody, TableContainer, TableRow, Card, TextField, Grid,
-  InputAdornment, IconButton, Tooltip, Button, SelectChangeEvent, Typography
+  InputAdornment, IconButton, Tooltip, Button, SelectChangeEvent, Typography,
+  Autocomplete
 } from "@mui/material";
 import {
   Search, Add, EditNoteOutlined, DeleteForeverOutlined,
@@ -22,8 +23,10 @@ import NoDataFound from "@components/common/table/NoDataFoundModule";
 import CustomPagination from "@components/common/table/TablePagination";
 
 import { PowerPumpListService } from "@utils/services/master.service";
+import { GetLocationService } from "@utils/services/user.service";
 
 const headCells = [
+  { id: "sr_no", label: "Sr. No." ,width:50},
   { id: "pump_name", label: "Pump Name", width: 200 },
   { id: "pump_code", label: "Pump Code", width: 150 },
   { id: "capacity", label: "Capacity", width: 120 },
@@ -53,6 +56,7 @@ const PumpMasterList = () => {
   const [loading, setLoading] = useState(false);
   const [pumps, setPumps] = useState<any[]>([]);
   const [payload, setPayload] = useState<Payload>(defaultPayload);
+  const [userList, setUserList] = useState<{ id: number; location: string }[]>([]);
 
   const refresh = useSelector(
     (state: RootState) => state.refresh?.PowerPumpRefresh
@@ -221,7 +225,7 @@ const PumpMasterList = () => {
 
             {!loading && pumps.length > 0 && (
               <TableBody>
-                {pumps.map((row) => (
+                {pumps.map((row,index) => (
                   <TableRow
                     key={row.id}
                     hover
@@ -230,6 +234,8 @@ const PumpMasterList = () => {
                       "&:hover": { backgroundColor: "#f5f9ff" }
                     }}
                   >
+                    <StyleTableCell>{index + 1}</StyleTableCell>
+
                     <StyleTableCell>
                       <Typography fontWeight={500}>{row.pump_name}</Typography>
                     </StyleTableCell>
@@ -248,7 +254,7 @@ const PumpMasterList = () => {
 
                     <StyleTableCell>
                       <Typography>{row.location_id}</Typography>
-                    </StyleTableCell>
+                    </StyleTableCell>           
 
                     <StyleTableCell>
                       <Typography>{row.status}</Typography>
