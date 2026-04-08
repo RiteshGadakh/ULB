@@ -1,75 +1,33 @@
-import { Box, TableCell, TableHead, TableRow, Typography } from '@mui/material';
-import useResponsive from '../../../hooks/useResponsive';
 import { HeadCell } from '@utils/dto';
-
+import useResponsive from '../../../hooks/useResponsive';
 interface TableHeadListProps {
-    headCells: HeadCell[];
+  headCells: HeadCell[];
 }
-
 const TableHeadList = ({ headCells }: TableHeadListProps) => {
-    const { isMobile } = useResponsive();
-
-    // Professional Arctic/Slate Theme Colors
-    const HEADER_BG = "#f1f5f9"; 
-    const TEXT_COLOR = "#475569"; // Slate-600 for high-end readability
-    const BORDER_COLOR = "#cbd5e1"; // Slate-300 for clean separation
-
-    return (
-        <TableHead 
-            sx={{ 
-                position: "sticky", 
-                top: 0, 
-                zIndex: 10, 
-                backgroundColor: "#ffffff",
-            }} 
-        >
-            <TableRow>
-                {headCells.map((headCell) => {
-                    const cellAlignment = headCell.numeric ? "right" : "left";
-
-                    return (
-                        <TableCell
-                            key={headCell.id}
-                            align={cellAlignment}
-                            sx={{
-                                p: 1.5,
-                                width: headCell.width,
-                                backgroundColor: HEADER_BG,
-                                borderBottom: `2px solid ${BORDER_COLOR}`,
-                                ...(headCell.isSticky && {
-                                    position: isMobile ? 'relative' : "sticky",
-                                    [headCell.isSticky.position]: headCell.isSticky.positionStart || 0,
-                                    zIndex: (headCell.isSticky.zIndex ?? 5) + 2,
-                                    boxShadow: headCell.isSticky.position === 'left' 
-                                        ? "2px 0 4px -2px rgba(0,0,0,0.1)" 
-                                        : "-2px 0 4px -2px rgba(0,0,0,0.1)",
-                                }),
-                            }}
-                        >
-                            <Box sx={{ 
-                                display: "flex", 
-                                justifyContent: cellAlignment === "right" ? "flex-end" : "flex-start", 
-                                alignItems: "center" 
-                            }}>
-                                <Typography
-                                    variant="caption"
-                                    sx={{
-                                        fontWeight: 600,
-                                        textTransform: "uppercase",
-                                        letterSpacing: "0.08rem", // Slightly wider for that premium "Patna" look
-                                        color: TEXT_COLOR,
-                                        whiteSpace: 'nowrap',
-                                    }}
-                                >
-                                    {headCell.label}
-                                </Typography>
-                            </Box>
-                        </TableCell>
-                    );
-                })}
-            </TableRow>
-        </TableHead>
-    );
+  const { isMobile } = useResponsive();
+  return (
+    <thead className="sticky top-0 z-[5] bg-white">
+      <tr className="sticky top-0 bg-[#555D9B] z-[4]">
+        {headCells.map((headCell) => (
+          <th
+            key={headCell.id}
+            className="bg-[#17637C] text-white p-3 font-semibold border-r border-b border-white/20"
+            style={{
+              width: headCell.width,
+              ...(headCell.isSticky && {
+                position: isMobile ? 'relative' : 'sticky',
+                [headCell.isSticky.position]: headCell.isSticky.positionStart ?? 0,
+                zIndex: headCell.isSticky.zIndex ?? 6,
+              }),
+            }}
+          >
+            <div className="flex items-center gap-1 whitespace-nowrap">
+              {headCell.label}
+            </div>
+          </th>
+        ))}
+      </tr>
+    </thead>
+  );
 };
-
 export default TableHeadList;
