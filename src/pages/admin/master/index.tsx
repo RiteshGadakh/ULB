@@ -38,7 +38,7 @@ const MASTER_CARDS = [
     },
     {
         id: "panel-acts",
-        title: "Acts & SOR",
+        title: "Acts & Rules",
         icon: <MenuBook />,
         description: "Government acts, municipal rules, PWD SOR",
         gradient: "linear-gradient(135deg, #ec4899 0%, #be185d 100%)", // Pink
