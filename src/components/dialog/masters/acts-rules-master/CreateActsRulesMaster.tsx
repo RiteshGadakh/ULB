@@ -132,27 +132,8 @@ const CreateActsRulesMaster = () => {
         }
     };
 
-    const fetchLocationList = async () => {
-        const payload = { limit: 100000, offset: 0 };
-
-        const { code, data } = await LocationMasterListService(payload);
-
-        if (code === 200 && data) {
-            const formattedData = (data.data || []).map((item: any) => ({
-                label: item.location_name || "",
-                value: item.id,
-                ...item,
-            }));
-
-            setLocationList(formattedData);
-        } else {
-            setLocationList([]);
-        }
-    };
-
     useEffect(() => {
         fetchDepartmentList();
-        fetchLocationList();
     }, []);
 
     return (
