@@ -206,6 +206,7 @@ const CreateContractorMaster = () => {
         <Grid size={{ xs: 12, md: 6 }}>
             <FormLabel sx={labelStyles}>{label}</FormLabel>
             <DatePicker
+                format="DD/MM/YYYY"
                 value={formik.values[field] ? dayjs(formik.values[field] as string) : null}
                 onChange={(val) =>
                     formik.setFieldValue(field, val ? val.format("YYYY-MM-DD") : "")

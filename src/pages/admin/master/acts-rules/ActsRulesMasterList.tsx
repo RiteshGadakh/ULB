@@ -13,6 +13,7 @@ import {
     Button,
     SelectChangeEvent,
     Typography,
+    Chip,
 } from "@mui/material";
 import {
     Search,
@@ -42,6 +43,7 @@ import { CommonIconButton } from "@components/common/CommonButtons";
 const headCells = [
     { id: "sr_no", label: "Sr. No.", width: 80 },
     { id: "title", label: "Title", width: 250 },
+    { id: "approval_letter_no", label: "Approval No", width: 250 },
     { id: "ReferenceCode", label: "Reference", width: 200 },
     { id: "category", label: "Category", width: 150 },
     { id: "Description", label: "Description", width: 200 },
@@ -155,7 +157,7 @@ const ActsRuleMasterList = () => {
                 back={<Dock />}
                 secondary={
                     <Button variant="contained" startIcon={<Add />} onClick={handleAdd}>
-                        Add Asset
+                        Add Acts & Rules
                     </Button>
                 }
             />
@@ -204,10 +206,9 @@ const ActsRuleMasterList = () => {
                                     <TableRow key={row.id} hover>
                                         <StyleTableCell>{index + 1}</StyleTableCell>
 
-                                        <StyleTableCell>
-                                            <Typography fontWeight={500}>{row.title}</Typography>
-                                        </StyleTableCell>
+                                        <StyleTableCell> {row.title} </StyleTableCell>
 
+                                        <StyleTableCell>{row.approval_letter_no}</StyleTableCell>
                                         <StyleTableCell>{row.reference_code}</StyleTableCell>
 
                                         <StyleTableCell>{row.category}</StyleTableCell>
@@ -215,7 +216,12 @@ const ActsRuleMasterList = () => {
                                         <StyleTableCell>{row.description}</StyleTableCell>
 
                                         <StyleTableCell>
-                                            {row.status === "Active" ? "Active" : "Inactive"}
+                                            <Chip
+                                                label={row.status === "Active" ? "Active" : "Inactive"}
+                                                color={row.status === "Active" ? "success" : "default"}
+                                                size="small"
+                                                variant={row.status === "Active" ? "filled" : "outlined"}
+                                            />
                                         </StyleTableCell>
 
                                         <StyleTableCell>

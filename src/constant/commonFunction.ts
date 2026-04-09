@@ -7,9 +7,9 @@ export const generateBgColor = (input?: string | null): string => {
         (acc, char, i) => acc + char.charCodeAt(0) * (i + 1),
         0
     );
-    const hue = hash % 360;                    
-    const saturation = 70 + (hash % 20);       
-    const lightness = 55 + (hash % 10);        
+    const hue = hash % 360;
+    const saturation = 70 + (hash % 20);
+    const lightness = 55 + (hash % 10);
     return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
 };
 
@@ -24,43 +24,70 @@ export const CommonUnderDevelopement: string = "This feature is under developmen
 // --- Common Premium Styles ---
 export const MasterTextFieldStyles = {
     "& .MuiOutlinedInput-root": {
-        borderRadius: "12px",
+        fontFamily: "'Inter', 'Roboto', sans-serif",
         fontSize: "14px",
         fontWeight: 500,
-        backgroundColor: "#f8fafc",
+        borderRadius: "8px",
+        backgroundColor: "#ffffff",
         transition: "all 0.25s ease",
 
         "& fieldset": {
-            borderColor: "#e2e8f0",
+            borderColor: "#cbd5e1", // default border (gray-300)
+            borderWidth: "1px",
         },
 
-        "&:hover": {
-            backgroundColor: "#ffffff",
-            boxShadow: "0 6px 18px rgba(0,0,0,0.06)",
-        },
-
-        "&.Mui-focused": {
-            backgroundColor: "#ffffff",
-            boxShadow: "0 8px 20px rgba(79, 70, 229, 0.12)",
+        "&:hover fieldset": {
+            borderColor: "#94a3b8", // hover (gray-400)
         },
 
         "&.Mui-focused fieldset": {
-            border: "2px solid #6366f1",
+            borderColor: "#6366f1", // primary (indigo)
+            borderWidth: "2px",
+        },
+
+        "&.Mui-error fieldset": {
+            borderColor: "#ef4444", // red for error
+        },
+
+        "&.Mui-disabled": {
+            backgroundColor: "#f1f5f9",
+            color: "#94a3b8",
         },
 
         "& input": {
             padding: "10px 12px",
+            fontFamily: "'Inter', 'Roboto', sans-serif",
+        },
+    },
+
+    "& .MuiInputLabel-root": {
+        fontFamily: "'Inter', 'Roboto', sans-serif",
+        fontSize: "13px",
+        fontWeight: 500,
+        color: "#475569",
+
+        "&.Mui-focused": {
+            color: "#6366f1",
+        },
+
+        "&.Mui-error": {
+            color: "#ef4444",
         },
     },
 
     "& .MuiFormHelperText-root": {
+        fontFamily: "'Inter', 'Roboto', sans-serif",
         fontSize: "11px",
         fontWeight: 500,
         marginLeft: "4px",
         marginTop: "4px",
+        color: "#64748b",
+
+        "&.Mui-error": {
+            color: "#ef4444",
+        },
     },
 };
-
 export const labelStyles = {
     fontSize: "12px",
     fontWeight: 700,
