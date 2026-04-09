@@ -13,7 +13,8 @@ import {
     Comment,
     ArrowForward,
     Settings,
-    EditLocation
+    EditLocation,
+    Lightbulb
 } from '@mui/icons-material';
 import { NAVIGATE_MASTER } from '@constant/urls.config';
 import PageHead from '@components/common/page/PageHead';
@@ -46,11 +47,11 @@ const MASTER_CARDS = [
     },
     {
         id: "panel-officers",
-        title: "Officers",
+        title: "Authority",
         icon: <Badge />,
         description: "CMO, Executive Engineers, and HOD Directory",
         gradient: "linear-gradient(135deg, #10b981 0%, #047857 100%)", // Emerald
-        path: `/admin${NAVIGATE_MASTER.MASTERS}${NAVIGATE_MASTER.OFFICER_MASTER}`,
+        path: `/admin${NAVIGATE_MASTER.MASTERS}${NAVIGATE_MASTER.AUTHORITY_MASTER}`,
     },
     {
         id: "panel-vehicles",
@@ -99,6 +100,14 @@ const MASTER_CARDS = [
         description: "Centralized system remarks and feedback",
         gradient: "linear-gradient(135deg, #64748b 0%, #334155 100%)", // Slate
         path: `/admin${NAVIGATE_MASTER.MASTERS}${NAVIGATE_MASTER.COMMENTS_MASTER}`,
+    },
+    {
+        id: "panel-electricity",
+        title: "Electricity Meter",
+        icon: <Lightbulb />,
+        description: "Electricity Meter Master ",
+        gradient: "linear-gradient(135deg, #64748b 0%, #334155 100%)", // Slate
+        path: `/admin${NAVIGATE_MASTER.MASTERS}${NAVIGATE_MASTER.ELECTRICITY_MASTER}`,
     },
 
 ];

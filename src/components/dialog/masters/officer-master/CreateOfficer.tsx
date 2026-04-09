@@ -247,22 +247,11 @@ const CreateOfficer = () => {
             dialogFooter={
                 <Button
                     variant="contained"
-                    startIcon={formik.isSubmitting ? <CircularProgress size={18} color="inherit" /> : <Save />}
+                    startIcon={ formik.isSubmitting ? ( <CircularProgress size={18} /> ) : ( <Save /> ) }
                     onClick={() => formik.handleSubmit()}
                     disabled={formik.isSubmitting}
-                    sx={{
-                        px: 4,
-                        py: 1.2,
-                        borderRadius: "10px",
-                        textTransform: "none",
-                        fontWeight: 600,
-                        backgroundColor: "#4F46E5",
-                        '&:hover': { backgroundColor: "#4338CA" }
-                    }}
                 >
-                    {formik.isSubmitting
-                        ? (isUpdate ? "Updating..." : "Saving...")
-                        : (isUpdate ? "Update Officer" : "Save Officer")}
+                    {formik.isSubmitting ? "Saving..." : "Save Authority"}
                 </Button>
             }
         />

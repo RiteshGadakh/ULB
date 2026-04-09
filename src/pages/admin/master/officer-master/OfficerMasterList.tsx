@@ -152,22 +152,22 @@ const OfficerMasterList = () => {
   };
 
   const handleDepartmentAdd = () => {
-    dispatch(openDialog({ title: "Add Officer", dialogType: "CreateOfficer", size: "sm", isFullScreen: false }));
+    dispatch(openDialog({ title: "Add Authority", dialogType: "CreateOfficer", size: "sm", isFullScreen: false }));
   };
 
   const handleEditDepartment = (row: any) => {
-    dispatch(openDialog({ title: "Edit Officer", dialogType: "CreateOfficer", size: "sm", payload: row }));
+    dispatch(openDialog({ title: "Edit Authority", dialogType: "CreateOfficer", size: "sm", payload: row }));
   };
 
   const handleDeleteDepartment = (row: any) => {
     dispatch(
       openDialog({
         dialogType: "DeleteDialog",
-        title: `Delete ${row.officer_name} Officer`,
+        title: `Delete ${row.officer_name} Authority`,
         payload: {
           endpoint: "master/officer/delete",
           requestData: { id: row.id },
-          successMessage: "Officer deleted successfully",
+          successMessage: "Authority deleted successfully",
           refreshModule: "OfficerRefresh",
           itemName: row.officer_name || "Officer",
         },
@@ -189,7 +189,7 @@ const OfficerMasterList = () => {
     <PageContent>
 
       <PageHead
-        primary="Officer Master"
+        primary="Authority Master"
         back={
           <DepartureBoard />
         }
@@ -199,7 +199,7 @@ const OfficerMasterList = () => {
             startIcon={<Add />}
             onClick={handleDepartmentAdd}
           >
-            Add Officer
+            Add Authority
           </Button>
         }
       />
@@ -215,7 +215,7 @@ const OfficerMasterList = () => {
               label="Search Officer"
               value={payload.search}
               onChange={handleSearchChange}
-              placeholder="Search by officer Name..."
+              placeholder="Search by Authority Name..."
               slotProps={{
                 input: {
                   endAdornment: (
@@ -288,7 +288,7 @@ const OfficerMasterList = () => {
                         icon={<EditNoteOutlined />}
                         onClick={() => handleEditDepartment(row)}
                         colorTheme="edit"
-                        tooltip="Edit Department"
+                        tooltip="Edit Authority"
                       />
 
                       <CommonIconButton
@@ -296,7 +296,7 @@ const OfficerMasterList = () => {
                         onClick={() => handleDeleteDepartment(row)}
                         colorTheme="delete"
                         sx={{ ml: 1 }}
-                        tooltip="Delete Department"
+                        tooltip="Delete Authority"
                       />
 
                     </StyleTableCell>
@@ -316,7 +316,7 @@ const OfficerMasterList = () => {
           )}
 
           {!loading && officer.length === 0 && (
-            <NoDataFound moduleName="Department Master" height="50vh" />
+            <NoDataFound moduleName="Authority Master" height="50vh" />
           )}
 
         </TableContainer>

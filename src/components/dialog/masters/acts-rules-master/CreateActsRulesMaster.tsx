@@ -40,7 +40,6 @@ const CreateActsRulesMaster = () => {
     const dispatch = useDispatch();
 
     const [department, setDepartmentList] = useState<any>([]);
-    const [location, setLocationList] = useState<any>([]);
     const dialogPayload = useSelector((state: RootState) => state.dialog.payload);
     const isUpdate = !!dialogPayload?.ID;
 
