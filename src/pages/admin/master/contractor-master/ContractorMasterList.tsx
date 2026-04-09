@@ -28,10 +28,11 @@ import { openDrawer } from "@redux/reducer/drawerSlice";
 
 const headCells = [
   { id: "sr_no", label: "Sr. No." },
+  { id: "contractor_name", label: "Contrator Name" },
+  { id: "class", label: "Class" },
+  { id: "unique_id", label: "Unique ID" },
   { id: "pan_no", label: "PAN No" },
   { id: "gst_no", label: "GST No" },
-  { id: "approved_amount", label: "Approved Amount" },
-  { id: "created_by", label: "Created By" },
   { id: "date", label: "Date" },
   { id: "status", label: "Status" },
   { id: "action", label: "Action" },
@@ -295,14 +296,13 @@ const ContractorMasterList = () => {
                   <TableRow key={row.id} hover>
 
                     <StyleTableCell>{index + 1}</StyleTableCell>
+                    <StyleTableCell>{row.contractor_name}</StyleTableCell>
+                    <StyleTableCell>{row.class}</StyleTableCell>
+                    <StyleTableCell>{row.unique_id}</StyleTableCell>
 
                     <StyleTableCell>{row.pan_no}</StyleTableCell>
 
                     <StyleTableCell>{row.gst_no}</StyleTableCell>
-
-                    <StyleTableCell>{row.approved_amount}</StyleTableCell>
-
-                    <StyleTableCell>{row.created_by}</StyleTableCell>
 
                     <StyleTableCell>
                       {new Date(row.date).toLocaleDateString()}
