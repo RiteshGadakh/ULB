@@ -202,7 +202,7 @@ const CreateContractorMaster = () => {
         fetchUserList();
     }, []);
 
-    const renderDatePicker = (label: string, field: keyof ContractorFormValues) => (
+ const renderDatePicker = (label: string, field: keyof ContractorFormValues) => (
         <Grid size={{ xs: 12, md: 6 }}>
             <FormLabel sx={labelStyles}>{label}</FormLabel>
             <DatePicker
@@ -282,13 +282,15 @@ const CreateContractorMaster = () => {
 
                 {/* Delete Icon */}
                 <TableCell align="center">
-                    <IconButton color="error" onClick={() => handleRemove(index)}  disabled={formik.values?.contractor_revise_date?.length === 1}>
+                    <IconButton color="error" onClick={() => handleRemove(index)} disabled={formik.values?.contractor_revise_date?.length === 1}>
                         <Delete />
                     </IconButton>
                 </TableCell>
             </TableRow>
         ));
     }, [formik.values.contractor_revise_date]);
+
+    
     return (
         <LocalizationProvider dateAdapter={AdapterDayjs}>
             <GlobalDrawerContent

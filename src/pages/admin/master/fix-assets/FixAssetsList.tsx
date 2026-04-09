@@ -13,6 +13,7 @@ import {
     Button,
     SelectChangeEvent,
     Typography,
+    Chip,
 } from "@mui/material";
 import {
     Search,
@@ -43,7 +44,7 @@ const headCells = [
     { id: "asset_name", label: "Asset Name", width: 250 },
     { id: "asset_category", label: "Category", width: 200 },
     { id: "asset_code", label: "Asset Code", width: 150 },
-    { id: "location_name", label: "Location", width: 200 },
+    { id: "asset_cost", label: "Asset Cost", width: 200 },
     { id: "status", label: "Status", width: 100 },
     { id: "action", label: "Action", width: 150 },
 ];
@@ -192,7 +193,6 @@ const FixedAssetList = () => {
                     </Grid>
                 </Grid>
 
-                {/* 📊 Table */}
                 <TableContainer sx={{ minHeight: 'calc(90vh - 140px)', maxHeight: 'calc(90vh - 140px)' }}>
                     <Table stickyHeader size="small">
                         <TableHeadList headCells={headCells} />
@@ -204,17 +204,22 @@ const FixedAssetList = () => {
                                         <StyleTableCell>{index + 1}</StyleTableCell>
 
                                         <StyleTableCell>
-                                            <Typography fontWeight={500}>{row.asset_name}</Typography>
+                                            {row.asset_name}
                                         </StyleTableCell>
 
                                         <StyleTableCell>{row.asset_category}</StyleTableCell>
 
                                         <StyleTableCell>{row.asset_code}</StyleTableCell>
 
-                                        <StyleTableCell>{row.location_name}</StyleTableCell>
+                                        <StyleTableCell>{row.cost}</StyleTableCell>
 
                                         <StyleTableCell>
-                                            {row.status === "Active" ? "Active" : "Inactive"}
+                                            <Chip
+                                                label={row.status === "Active" ? "Active" : "Inactive"}
+                                                color={row.status === "Active" ? "success" : "default"}
+                                                size="small"
+                                                variant={row.status === "Active" ? "filled" : "outlined"}
+                                            />
                                         </StyleTableCell>
 
                                         <StyleTableCell>

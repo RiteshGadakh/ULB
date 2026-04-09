@@ -44,7 +44,7 @@ const defaultPayload: Payload = {
 
 const getStatusChip = (status: string) => {
   const option = STATUS_OPTIONS.find(
-    (opt) => opt.value.toLowerCase() === status?.toLowerCase()
+    (opt: any) => opt.value.toLowerCase() === status?.toLowerCase()
   );
 
   const label = option?.label || "N/A";

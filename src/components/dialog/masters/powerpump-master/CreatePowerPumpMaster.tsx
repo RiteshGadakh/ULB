@@ -13,7 +13,8 @@ import {
     CircularProgress,
     Grid,
     FormLabel,
-    MenuItem
+    MenuItem,
+    Autocomplete
 } from "@mui/material";
 import { Save } from "@mui/icons-material";
 
@@ -23,47 +24,30 @@ import { showSnackbar } from "@redux/reducer/snackbarMessageSlice";
 import { setModuleRefresh } from "@redux/reducer/refreshSlice";
 import { closeDialog } from "@redux/reducer/dialogSlice";
 import { PowerPumpCreateService, PowerPumpUpdateService } from "@utils/services/master.service";
+import { MasterTextFieldStyles, labelStyles } from "@constant/commonFunction";
 
-// --- Common Premium Styles (UNCHANGED) ---
-const MasterTextFieldStyles = {
-    "& .MuiOutlinedInput-root": {
-        borderRadius: "10px",
-        backgroundColor: "#f8fafc",
-        transition: "all 0.2s ease-in-out",
-        "&:hover": {
-            backgroundColor: "#ffffff",
-            boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
-        },
-        "&.Mui-focused": {
-            backgroundColor: "#ffffff",
-            boxShadow: "0 6px 15px rgba(79, 70, 229, 0.08)",
-            "& fieldset": {
-                border: "1px solid #4F46E5 !important",
-            },
-        },
-    },
-    "& .MuiFormHelperText-root": {
-        fontSize: "10px",
-        fontWeight: 500,
-        mx: 1,
-    },
-};
+export interface PumpMasterFormValues {
+    pump_name: string;
+    capacity: string;
+    pump_number: string;
+    unique_identification_number: string;
+    condition: string;
+    installation_date: string;
+    purchase_date: string;
+    status: string;
+    cost: string;
+}
 
-const labelStyles = {
-    fontSize: "12px",
-    fontWeight: 800,
-    textTransform: "uppercase",
-    letterSpacing: "0.15rem",
-    color: "#475569",
-    ml: 0.5,
-    mb: 0.5,
-    display: "block",
-    transition: "all 0.3s ease",
-    "&.Mui-focused": {
-        color: "#4F46E5",
-        letterSpacing: "0.2rem",
-    },
-};
+const CONDITION_OPTIONS = [
+    { label: "NEW", value: "New" },
+    { label: "OLD", value: "Old" },
+    { label: "REPAIR", value: "Repair" },
+];
+
+const STATUS_OPTIONS = [
+    { label: "Active", value: "Active" },
+    { label: "Inactive", value: "Inactive" },
+];
 
 const CreatePowerPumpMaster = () => {
     const dispatch = useDispatch();
@@ -71,35 +55,55 @@ const CreatePowerPumpMaster = () => {
 
     const isUpdate = !!dialogPayload?.id;
 
-    const formik = useFormik({
+    const formik = useFormik<PumpMasterFormValues>({
         enableReinitialize: true,
         initialValues: {
             pump_name: dialogPayload?.pump_name || "",
-            pump_code: dialogPayload?.pump_code || "",
             capacity: dialogPayload?.capacity || "",
-            installation_date: dialogPayload?.installation_date
-                ? dialogPayload.installation_date.split("T")[0]
-                : "",
-            location_name: dialogPayload?.location_name || "",
-            status: dialogPayload?.status || "Active",
+
+            pump_number: dialogPayload?.pump_number || "",
+            unique_identification_number: dialogPayload?.unique_identification_number || "",
+            condition: dialogPayload?.condition || "",
+            installation_date: dialogPayload?.installation_date ? dialogPayload.installation_date.split("T")[0] : "",
+            purchase_date: dialogPayload?.purchase_date ? dialogPayload.purchase_date.split("T")[0] : "",
+            status: dialogPayload?.status || "",
+            cost: dialogPayload?.cost || "",
         },
         validationSchema: Yup.object({
             pump_name: Yup.string().required("Pump Name is required"),
-            pump_code: Yup.string().required("Pump Code is required"),
-            capacity: Yup.number().required("Capacity is required"),
-            installation_date: Yup.string().required("Installation Date is required"),
-            location_name: Yup.string().required("Location Name is required"),
+            pump_number: Yup.string().required("Pump Number is required"),
+            capacity: Yup.string().required("Capacity is required"),
+            unique_identification_number: Yup.string().required("Unique Identification Number is required"),
+            condition: Yup.string().required("Condition is required"),
+            installation_date: Yup.string().when("condition", {
+                is: "New",
+                then: (schema) =>
+                    schema.required("Installation Date is required"),
+                otherwise: (schema) => schema.notRequired(),
+            }),
+            purchase_date: Yup.string().when("condition", {
+                is: (val: string) => val !== "New",
+                then: (schema) =>
+                    schema.required("Purchase Date is required"),
+                otherwise: (schema) => schema.notRequired(),
+            }),
             status: Yup.string().required("Status is required"),
+            cost: Yup.string().required("Cost is required"),
+
         }),
         onSubmit: async (values) => {
             const payload = {
                 ...(dialogPayload?.id && { id: dialogPayload.id }),
+
                 pump_name: values.pump_name,
-                pump_code: values.pump_code,
                 capacity: Number(values.capacity),
-                installation_date: values.installation_date,
-                location_name: values.location_name,
+                pump_number: values.pump_number,
+                unique_identification_number: values.unique_identification_number,
+                condition: values.condition,
+                installation_date: values.condition === "New" ? values.installation_date : null,
+                purchase_date: values.condition !== "New" ? values.purchase_date : null,
                 status: values.status,
+                cost: Number(values.cost),
             };
 
             let res;
@@ -110,17 +114,11 @@ const CreatePowerPumpMaster = () => {
             }
 
             if (res?.code === 200) {
-                dispatch(showSnackbar({
-                    type: "success",
-                    message: res?.message || "Power Pump saved successfully",
-                }));
+                dispatch(showSnackbar({ type: "success", message: res?.message || "Power Pump saved successfully", }));
                 dispatch(setModuleRefresh({ moduleName: "PowerPumpRefresh", refresh: true }));
                 dispatch(closeDialog());
             } else {
-                dispatch(showSnackbar({
-                    type: "error",
-                    message: res?.message || "Failed to save Power Pump",
-                }));
+                dispatch(showSnackbar({ type: "error", message: res?.message || "Failed to save Power Pump", }));
             }
         },
     });
@@ -147,14 +145,27 @@ const CreatePowerPumpMaster = () => {
 
                         {/* Pump Code */}
                         <Grid size={{ xs: 12, md: 6 }}>
-                            <FormLabel sx={labelStyles}>Pump Code</FormLabel>
+                            <FormLabel sx={labelStyles}>Pump Number</FormLabel>
                             <TextField
-                                placeholder="Enter Pump Code"
+                                placeholder="Enter Pump Number"
                                 fullWidth
                                 size="small"
-                                {...formik.getFieldProps("pump_code")}
-                                error={formik.touched.pump_code && Boolean(formik.errors.pump_code)}
-                                helperText={formik.touched.pump_code && (formik.errors.pump_code as string)}
+                                {...formik.getFieldProps("pump_number")}
+                                error={formik.touched.pump_number && Boolean(formik.errors.pump_number)}
+                                helperText={formik.touched.pump_number && (formik.errors.pump_number as string)}
+                                sx={MasterTextFieldStyles}
+                            />
+                        </Grid>
+
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <FormLabel sx={labelStyles}>Unique Indentification No.</FormLabel>
+                            <TextField
+                                placeholder="Enter Unique Indentification No."
+                                fullWidth
+                                size="small"
+                                {...formik.getFieldProps("unique_identification_number")}
+                                error={formik.touched.unique_identification_number && Boolean(formik.errors.unique_identification_number)}
+                                helperText={formik.touched.unique_identification_number && (formik.errors.unique_identification_number as string)}
                                 sx={MasterTextFieldStyles}
                             />
                         </Grid>
@@ -163,60 +174,111 @@ const CreatePowerPumpMaster = () => {
                         <Grid size={{ xs: 12, md: 6 }}>
                             <FormLabel sx={labelStyles}>Capacity</FormLabel>
                             <TextField
-                                type="number"
                                 placeholder="Enter Capacity"
                                 fullWidth
                                 size="small"
-                                {...formik.getFieldProps("capacity")}
+                                name="capacity"
+                                value={formik.values.capacity}
+                                onChange={(e) => {
+                                    const onlyNumbers = e.target.value.replace(/\D/g, "");
+                                    formik.setFieldValue("capacity", onlyNumbers);
+                                }}
+                                onBlur={formik.handleBlur}
                                 error={formik.touched.capacity && Boolean(formik.errors.capacity)}
                                 helperText={formik.touched.capacity && (formik.errors.capacity as string)}
                                 sx={MasterTextFieldStyles}
                             />
                         </Grid>
 
-                        {/* Installation Date */}
                         <Grid size={{ xs: 12, md: 6 }}>
-                            <FormLabel sx={labelStyles}>Installation Date</FormLabel>
-                            <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                <DatePicker
-                                    value={
-                                        formik.values.installation_date
-                                            ? dayjs(formik.values.installation_date)
-                                            : null
-                                    }
-                                    onChange={(value) => {
-                                        formik.setFieldValue(
-                                            "installation_date",
-                                            value ? value.format("YYYY-MM-DD") : ""
-                                        );
-                                    }}
-                                    slotProps={{
-                                        textField: {
-                                            fullWidth: true,
-                                            size: "small",
-                                            error:
-                                                formik.touched.installation_date &&
-                                                Boolean(formik.errors.installation_date),
-                                            helperText:
-                                                formik.touched.installation_date &&
-                                                (formik.errors.installation_date as string),
-                                        },
-                                    }}
-                                />
-                            </LocalizationProvider>
+                            <FormLabel sx={labelStyles}>Condition</FormLabel>
+                            <Autocomplete
+                                size="small"
+                                options={CONDITION_OPTIONS}
+                                getOptionLabel={(option) => option.label}
+                                value={CONDITION_OPTIONS.find((opt) => opt.value === formik.values.condition) || null}
+                                onChange={(_, newValue) => {
+                                    formik.setFieldValue("condition", newValue?.value || "");
+                                }}
+                                renderInput={(params) => (
+                                    <TextField
+                                        {...params}
+                                        placeholder="Select Condition"
+                                        sx={MasterTextFieldStyles}
+                                        error={formik.touched.condition && Boolean(formik.errors.condition)}
+                                        helperText={formik.touched.condition && formik.errors.condition}
+                                    />
+                                )}
+                            />
                         </Grid>
 
-                        {/* Location ID */}
+                        {/* Installation Date */}
+                        {
+                            (formik.values.condition === "New") && (
+                                <>
+                                    <Grid size={{ xs: 12, md: 6 }}>
+                                        <FormLabel sx={labelStyles}>Installation Date</FormLabel>
+                                        <LocalizationProvider dateAdapter={AdapterDayjs}>
+                                            <DatePicker
+                                                format="DD/MM/YYYY"
+                                                value={formik.values.installation_date ? dayjs(formik.values.installation_date) : null}
+                                                onChange={(value) => {
+                                                    formik.setFieldValue("installation_date", value ? value.format("YYYY-MM-DD") : "");
+                                                }}
+                                                slotProps={{
+                                                    textField: {
+                                                        fullWidth: true,
+                                                        size: "small",
+                                                        error: formik.touched.installation_date && Boolean(formik.errors.installation_date),
+                                                        helperText: formik.touched.installation_date && (formik.errors.installation_date as string),
+                                                    },
+                                                }}
+                                            />
+                                        </LocalizationProvider>
+                                    </Grid>
+                                </>
+                            )
+                        }
+
+                        {formik.values.condition !== "New" && (
+                            <Grid size={{ xs: 12, md: 6 }}>
+                                <FormLabel sx={labelStyles}>Purchase Date</FormLabel>
+                                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                                    <DatePicker
+                                        format="DD/MM/YYYY"
+                                        value={formik.values.purchase_date ? dayjs(formik.values.purchase_date) : null}
+                                        onChange={(value) => {
+                                            formik.setFieldValue("purchase_date", value ? value.format("YYYY-MM-DD") : "");
+                                        }}
+                                        slotProps={{
+                                            textField: {
+                                                fullWidth: true,
+                                                size: "small",
+                                                error: formik.touched.purchase_date && Boolean(formik.errors.purchase_date),
+                                                helperText: formik.touched.purchase_date && formik.errors.purchase_date,
+                                            },
+                                        }}
+                                    />
+                                </LocalizationProvider>
+                            </Grid>
+                        )}
+
+
                         <Grid size={{ xs: 12, md: 6 }}>
-                            <FormLabel sx={labelStyles}>Location ID</FormLabel>
+                            <FormLabel sx={labelStyles}>Cost</FormLabel>
                             <TextField
-                                type="text"
-                                placeholder="Enter Location ID"
+                                placeholder="Enter Cost"
                                 fullWidth
                                 size="small"
-                                {...formik.getFieldProps("location_name")}
-                                error={formik.touched.location_name && Boolean(formik.errors.location_name)}
-                                helperText={formik.touched.location_name && (formik.errors.location_name as string)}
+                                name="cost"
+                                value={formik.values.cost}
+                                onChange={(e) => {
+                                    const onlyNumbers = e.target.value.replace(/\D/g, "");
+                                    formik.setFieldValue("cost", onlyNumbers);
+                                }}
+                                onBlur={formik.handleBlur}
+                                error={formik.touched.cost && Boolean(formik.errors.cost)}
+                                helperText={formik.touched.cost && formik.errors.cost}
                                 sx={MasterTextFieldStyles}
                             />
                         </Grid>
@@ -224,42 +286,36 @@ const CreatePowerPumpMaster = () => {
                         {/* Status */}
                         <Grid size={{ xs: 12, md: 6 }}>
                             <FormLabel sx={labelStyles}>Status</FormLabel>
-                            <TextField
-                                select
-                                fullWidth
+                            <Autocomplete
                                 size="small"
-                                {...formik.getFieldProps("status")}
-                                error={formik.touched.status && Boolean(formik.errors.status)}
-                                helperText={formik.touched.status && (formik.errors.status as string)}
-                                sx={MasterTextFieldStyles}
-                            >
-                                <MenuItem value="Active">Active</MenuItem>
-                                <MenuItem value="Inactive">Inactive</MenuItem>
-                            </TextField>
+                                options={STATUS_OPTIONS}
+                                getOptionLabel={(option) => option.label}
+                                value={STATUS_OPTIONS.find((opt) => opt.value === formik.values.status) || null}
+                                onChange={(_, newValue) => {
+                                    formik.setFieldValue("status", newValue?.value || "");
+                                }}
+                                renderInput={(params) => (
+                                    <TextField
+                                        {...params}
+                                        placeholder="Select Status"
+                                        sx={MasterTextFieldStyles}
+                                        error={formik.touched.status && Boolean(formik.errors.status)}
+                                        helperText={formik.touched.status && formik.errors.status}
+                                    />
+                                )}
+                            />
                         </Grid>
-
                     </Grid>
                 </Stack>
             }
             dialogFooter={
                 <Button
                     variant="contained"
-                    startIcon={formik.isSubmitting ? <CircularProgress size={18} color="inherit" /> : <Save />}
+                    startIcon={formik.isSubmitting ? <CircularProgress size={18} /> : <Save />}
                     onClick={() => formik.handleSubmit()}
                     disabled={formik.isSubmitting}
-                    sx={{
-                        px: 4,
-                        py: 1.2,
-                        borderRadius: "10px",
-                        textTransform: "none",
-                        fontWeight: 600,
-                        backgroundColor: "#4F46E5",
-                        '&:hover': { backgroundColor: "#4338CA" }
-                    }}
                 >
-                    {formik.isSubmitting
-                        ? (isUpdate ? "Updating..." : "Saving...")
-                        : (isUpdate ? "Update Power Pump" : "Save Power Pump")}
+                    {formik.isSubmitting ? "Saving..." : "Save Pump"}
                 </Button>
             }
         />

@@ -141,29 +141,6 @@ const CreateOfficer = () => {
                             />
                         </Grid>
 
-                        {/* Department */}
-                        <Grid size={{ xs: 12, md: 6 }}>
-                            <FormLabel sx={labelStyles}>Department</FormLabel>
-                            <Autocomplete
-                                options={department || []}
-                                getOptionLabel={(option) => option.dep_name || ""}
-                                value={department?.find((item: any) => item.value === formik.values.department_id) || null}
-                                onChange={(event, newValue) => {
-                                    formik.setFieldValue("department_id", newValue ? newValue.id : "");
-                                }}
-                                renderInput={(params) => (
-                                    <TextField
-                                        {...params}
-                                        size="small"
-                                        placeholder="Select Department"
-                                        sx={MasterTextFieldStyles}
-                                        error={formik.touched.department_id && !!formik.errors.department_id}
-                                        helperText={formik.touched.department_id && formik.errors.department_id}
-                                    />
-                                )}
-                            />
-                        </Grid>
-
                         {/* Designation */}
                         <Grid size={{ xs: 12, md: 6 }}>
                             <FormLabel sx={labelStyles}>Designation</FormLabel>
