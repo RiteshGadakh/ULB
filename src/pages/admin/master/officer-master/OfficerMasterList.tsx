@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Table, TableBody, TableContainer, TableRow, Card, TextField, Grid, InputAdornment, IconButton, Tooltip, Button, SelectChangeEvent, Typography, Box, } from "@mui/material";
+import { Table, TableBody, TableContainer, TableRow, Card, TextField, Grid, InputAdornment, IconButton, Tooltip, Button, SelectChangeEvent, Typography, Box, Chip, } from "@mui/material";
 import { ArrowBack, Search, Add, EditNoteOutlined, DeleteForeverOutlined, Refresh, DepartureBoard, } from "@mui/icons-material";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -15,13 +15,15 @@ import TableSkeleton from "@components/common/loader/TableSkeleton";
 import NoDataFound from "@components/common/table/NoDataFoundModule";
 import CustomPagination from "@components/common/table/TablePagination";
 import { OfficerMasterListService } from "@utils/services/master.service";
+import { STATUS_OPTIONS } from "@components/dialog/masters/officer-master/CreateOfficer";
 
 const headCells = [
   { id: "sr_no", label: "Sr. No.", width: 100 },
   { id: "officer_name", label: "Officer Name", width: 300 },
-  {id:"designation", label: "Designation", width: 300},
+  { id: "designation", label: "Designation", width: 300 },
   { id: "mobile_number", label: "Mobile Number", width: 200 },
   { id: "approval_role", label: "Approval Role", width: 300 },
+  { id: "approval_amt", label: "Approval Amount", width: 300 },
   { id: "status", label: "Status", width: 100 },
   { id: "action", label: "Action", width: 200 },
 ];
@@ -38,6 +40,55 @@ const defaultPayload: Payload = {
   offset: 0,
   totalCount: 0,
   search: "",
+};
+
+const getStatusChip = (status: string) => {
+  const option = STATUS_OPTIONS.find(
+    (opt) => opt.value.toLowerCase() === status?.toLowerCase()
+  );
+
+  const label = option?.label || "N/A";
+
+  const getColorStyles = () => {
+    switch (label) {
+      case "Active":
+        return {
+          bg: "#dcfce7",
+          color: "#166534",
+        };
+      case "Transfer":
+        return {
+          bg: "#e0f2fe",
+          color: "#075985",
+        };
+      case "Suspend":
+        return {
+          bg: "#fee2e2",
+          color: "#991b1b",
+        };
+      default:
+        return {
+          bg: "#f1f5f9",
+          color: "#475569",
+        };
+    }
+  };
+
+  const styles = getColorStyles();
+
+  return (
+    <Chip
+      label={label}
+      size="small"
+      sx={{
+        fontWeight: 600,
+        borderRadius: "6px",
+        backgroundColor: styles.bg,
+        color: styles.color,
+        textTransform: "capitalize",
+      }}
+    />
+  );
 };
 
 const OfficerMasterList = () => {
@@ -117,7 +168,7 @@ const OfficerMasterList = () => {
           endpoint: "master/officer/delete",
           requestData: { id: row.id },
           successMessage: "Officer deleted successfully",
-          refreshModule: "OfficerRefresh",    
+          refreshModule: "OfficerRefresh",
           itemName: row.officer_name || "Officer",
         },
         size: "sm",
@@ -133,23 +184,13 @@ const OfficerMasterList = () => {
     }));
   };
 
+
   return (
     <PageContent>
 
       <PageHead
         primary="Officer Master"
         back={
-          // <IconButton
-          //     onClick={() => navigate('/admin/master')}
-          //     color="info"
-          //     sx={{
-          //         "&:hover": {
-          //             backgroundColor: "#bae6fd",
-          //         },
-          //     }}
-          // >
-          //     <ArrowBigLeft />
-          // </IconButton>
           <DepartureBoard />
         }
         secondary={
@@ -229,39 +270,17 @@ const OfficerMasterList = () => {
                       "&:hover": { backgroundColor: "#f5f9ff" }
                     }}
                   >
-                    <StyleTableCell>
-                      {index + 1}
-                    </StyleTableCell>
+                    <StyleTableCell> {index + 1} </StyleTableCell>
 
-                    <StyleTableCell>
-                      <Typography fontWeight={500}>
-                        {row.officer_name}
-                      </Typography>
-                    </StyleTableCell>
+                    <StyleTableCell> {row.officer_name} </StyleTableCell>
 
-                    <StyleTableCell>
-                      <Typography fontWeight={500}>
-                        {row.designation}
-                      </Typography>
-                    </StyleTableCell>
+                    <StyleTableCell> {row.designation} </StyleTableCell>
 
-                    <StyleTableCell>
-                      <Typography fontWeight={500}>
-                        {row.mobile_number}
-                      </Typography>
-                    </StyleTableCell>
+                    <StyleTableCell> {row.mobile_number} </StyleTableCell>
+                    <StyleTableCell> {row.approval_role} </StyleTableCell>
+                    <StyleTableCell> {row.approval_amount} </StyleTableCell>
 
-                    <StyleTableCell>
-                      <Typography fontWeight={500}>
-                        {row.approval_role}
-                      </Typography>
-                    </StyleTableCell>
-
-                    <StyleTableCell>
-                      <Typography fontWeight={500}>
-                        {row.status === "active" ? "Active" : "Inactive"}
-                      </Typography>
-                    </StyleTableCell>
+                    <StyleTableCell> {getStatusChip(row.status)} </StyleTableCell>
 
                     <StyleTableCell>
 

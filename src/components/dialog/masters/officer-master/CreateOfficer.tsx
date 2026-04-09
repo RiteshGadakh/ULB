@@ -29,7 +29,7 @@ const APPROVALAUTHORITYOPTIONS = [
     { label: "Administrative Approval (30)", value: "Administrative Approval" },
 ];
 
-const STATUS_OPTIONS = [
+export const STATUS_OPTIONS = [
     { label: "Active", value: "Active" },
     { label: "Transfer", value: "Transfer" },
     { label: "Suspend", value: "Suspend" },
