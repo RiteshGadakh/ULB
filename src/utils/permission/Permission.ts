@@ -48,7 +48,7 @@ export const PermissionUsingRole: PermissionType = {
                 sub_menus: [
                     {
                         id: 11,
-                        name: "Contractor Payment",
+                        name: "Payment Contractor",
                         menu_id: 1,
                         slug: "contractor-payment-checklist",
                         url: NAVIGATE_CHECKLIST_PAGE.CONTRACTORS_CHECKLIST_PAGE,
