@@ -55,6 +55,9 @@ export const CreateGrantRegisterMasterService = (payload: any, isUpdate: boolean
 export const ActsRulesListService = (payload: any) => handlePostRequest<any>('/master/acts-rules-pwd-sor/listing', payload, ULB_PATNA_API_SERVER_URL);
 export const CreateActsRulesMasterService = (payload: any, isUpdate: boolean) => handlePostRequest( isUpdate ? "/master/acts-rules-pwd-sor/update" : "/master/acts-rules-pwd-sor/create", payload, ULB_PATNA_API_SERVER_URL, { headers: { "Content-Type": "multipart/form-data", }, });
 
+export const ElectricityListService = (payload: any) => handlePostRequest<any>('/master/electricity/listing', payload, ULB_PATNA_API_SERVER_URL);
+export const CreateElectricityMasterService = (payload: any, isUpdate: boolean) => handlePostRequest( isUpdate ? "/master/electricity/update" : "/master/electricity/create", payload, ULB_PATNA_API_SERVER_URL);
+
 
 
 

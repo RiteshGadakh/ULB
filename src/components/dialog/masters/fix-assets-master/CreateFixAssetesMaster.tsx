@@ -2,16 +2,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 
-import {
-    TextField,
-    Button,
-    Stack,
-    CircularProgress,
-    MenuItem,
-    Grid,
-    FormLabel,
-    Autocomplete,
-} from "@mui/material";
+import { TextField, Button, Stack, CircularProgress, MenuItem, Grid, FormLabel, Autocomplete, } from "@mui/material";
 import { Save } from "@mui/icons-material";
 
 import GlobalDialogContent from "../../GlobalDialogContent";
@@ -26,9 +17,9 @@ import { useEffect, useState } from "react";
 export interface FixedAssetFormValues {
     asset_name: string;
     asset_category: string;
+    cost: string;
     asset_code: string;
     department_id: number | "";
-    location_id: number | "";
     status: string;
 }
 
@@ -47,8 +38,8 @@ const CreateFixedAsset = () => {
             asset_name: dialogPayload?.asset_name || "",
             asset_category: dialogPayload?.asset_category || "",
             asset_code: dialogPayload?.asset_code || "",
+            cost: dialogPayload?.cost || "",
             department_id: dialogPayload?.department_id || "",
-            location_id: dialogPayload?.location_id || "1",
             status: dialogPayload?.status || "Active",
         },
 
@@ -57,7 +48,7 @@ const CreateFixedAsset = () => {
             asset_category: Yup.string().required("Asset category is required"),
             asset_code: Yup.string().required("Asset code is required"),
             department_id: Yup.number().required("Department is required"),
-            location_id: Yup.number().required("Location is required"),
+            cost: Yup.string().required("Assets Cost is required"),
         }),
 
         onSubmit: async (values) => {
@@ -66,74 +57,63 @@ const CreateFixedAsset = () => {
                 asset_name: values.asset_name.trim(),
                 asset_category: values.asset_category,
                 asset_code: values.asset_code,
+                cost: values.cost,
                 department_id: Number(values.department_id),
-                location_id: Number(values.location_id),
                 status: values.status,
             };
 
             const { code, message } = await CreateFixedAssetService(payload, isUpdate);
 
             if (code === 200) {
-                dispatch(showSnackbar({
-                    type: "success",
-                    message: message || (isUpdate ? "Asset updated successfully" : "Asset created successfully"),
-                }));
-
-                dispatch(setModuleRefresh({
-                    moduleName: "FixedAssetRefresh",
-                    refresh: true
-                }));
-
+                dispatch(showSnackbar({ type: "success", message: message || (isUpdate ? "Asset updated successfully" : "Asset created successfully"), }));
+                dispatch(setModuleRefresh({ moduleName: "FixedAssetRefresh", refresh: true }));
                 dispatch(closeDialog());
             } else {
-                dispatch(showSnackbar({
-                    type: "error",
-                    message: message || "Failed to save asset",
-                }));
+                dispatch(showSnackbar({ type: "error", message: message || "Failed to save asset", }));
             }
         },
     });
 
     const fetchDepartmentList = async () => {
         const payload = { limit: 100000, offset: 0 };
-      
+
         const { code, data } = await DepartmentMasterListService(payload);
-      
+
         if (code === 200 && data) {
-          const formattedData = (data.data || []).map((item: any) => ({
-            label: item.dep_name || "",
-            value: item.id,
-            ...item,
-          }));
-      
-          setDepartmentList(formattedData);
+            const formattedData = (data.data || []).map((item: any) => ({
+                label: item.dep_name || "",
+                value: item.id,
+                ...item,
+            }));
+
+            setDepartmentList(formattedData);
         } else {
-          setDepartmentList([]);
+            setDepartmentList([]);
         }
-      };
-      
-      const fetchLocationList = async () => {
+    };
+
+    const fetchLocationList = async () => {
         const payload = { limit: 100000, offset: 0 };
-      
+
         const { code, data } = await LocationMasterListService(payload);
-      
+
         if (code === 200 && data) {
-          const formattedData = (data.data || []).map((item: any) => ({
-            label: item.location_name || "",
-            value: item.id,
-            ...item,
-          }));
-      
-          setLocationList(formattedData);
+            const formattedData = (data.data || []).map((item: any) => ({
+                label: item.location_name || "",
+                value: item.id,
+                ...item,
+            }));
+
+            setLocationList(formattedData);
         } else {
-          setLocationList([]);
+            setLocationList([]);
         }
-      };
-      
-      useEffect(() => {
+    };
+
+    useEffect(() => {
         fetchDepartmentList();
         fetchLocationList();
-      }, []);
+    }, []);
 
     return (
         <GlobalDialogContent
@@ -183,6 +163,26 @@ const CreateFixedAsset = () => {
                             />
                         </Grid>
 
+                        <Grid size={{ xs: 12, md: 6 }}>
+                            <FormLabel sx={labelStyles}>Asset Cost</FormLabel>
+                            <TextField
+                                fullWidth
+                                size="small"
+                                placeholder="Enter Assets Cost"
+                                name="cost"
+                                value={formik.values.cost}
+                                inputProps={{ maxLength: 10 }}
+                                onChange={(e) => {
+                                    const onlyNumbers = e.target.value.replace(/\D/g, "");
+                                    formik.setFieldValue("cost", onlyNumbers);
+                                }}
+                                onBlur={formik.handleBlur}
+                                sx={MasterTextFieldStyles}
+                                error={formik.touched.cost && Boolean(formik.errors.cost)}
+                                helperText={formik.touched.cost && formik.errors.cost}
+                            />
+                        </Grid>
+
                         {/* Department */}
                         <Grid size={{ xs: 12, md: 6 }}>
                             <FormLabel sx={labelStyles}>Department</FormLabel>
@@ -201,29 +201,6 @@ const CreateFixedAsset = () => {
                                         sx={MasterTextFieldStyles}
                                         error={formik.touched.department_id && !!formik.errors.department_id}
                                         helperText={formik.touched.department_id && formik.errors.department_id}
-                                    />
-                                )}
-                            />
-                        </Grid>
-
-                        {/* Location */}
-                        <Grid size={{ xs: 12, md: 6 }}>
-                            <FormLabel sx={labelStyles}>Location</FormLabel>
-                            <Autocomplete
-                                options={location || []}
-                                getOptionLabel={(option) => option.dep_name || ""}
-                                value={location?.find((item: any) => item.value === formik.values.location_id) || null}
-                                onChange={(event, newValue) => {
-                                    formik.setFieldValue("location_id", newValue ? newValue.id : "");
-                                }}
-                                renderInput={(params) => (
-                                    <TextField
-                                        {...params}
-                                        size="small"
-                                        placeholder="Select Location"
-                                        sx={MasterTextFieldStyles}
-                                        error={formik.touched.location_id && !!formik.errors.location_id}
-                                        helperText={formik.touched.location_id && formik.errors.location_id}
                                     />
                                 )}
                             />

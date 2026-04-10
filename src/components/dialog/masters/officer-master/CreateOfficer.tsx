@@ -19,28 +19,37 @@ import { RootState } from "@redux/store";
 import { showSnackbar } from "@redux/reducer/snackbarMessageSlice";
 import { setModuleRefresh } from "@redux/reducer/refreshSlice";
 import { closeDialog } from "@redux/reducer/dialogSlice";
-import { CreateUpdateOfficerMasterService } from "@utils/services/master.service";
+import { CreateUpdateOfficerMasterService, DepartmentMasterListService } from "@utils/services/master.service";
 import { MasterTextFieldStyles, labelStyles } from "@constant/commonFunction";
+import { useEffect, useState } from "react";
 
-const Options = {
-    approvalAuthorityOptions: [
-        "Financial_Approval",
-        "Technical_Approval",
-        "Administrative_Approval"
-    ],
-};
+const APPROVALAUTHORITYOPTIONS = [
+    { label: "Financial Approval (10)", value: "Financial Approval" },
+    { label: "Technical Approval (20)", value: "Technical Approval" },
+    { label: "Administrative Approval (30)", value: "Administrative Approval" },
+];
+
+export const STATUS_OPTIONS = [
+    { label: "Active", value: "Active" },
+    { label: "Transfer", value: "Transfer" },
+    { label: "Suspend", value: "Suspend" },
+];
 
 export interface OfficerFormValues {
     officer_name: string;
     designation: string;
     department_id: number | "";
     approval_role: string;
+    approval_amount: string;
     mobile_number: string;
     status: string;
 }
 
 const CreateOfficer = () => {
     const dispatch = useDispatch();
+
+    const [department, setDepartmentList] = useState<any>([]);
+
     const dialogPayload = useSelector((state: RootState) => state.dialog.payload);
 
     const isUpdate = !!dialogPayload?.id;
@@ -52,14 +61,16 @@ const CreateOfficer = () => {
             designation: dialogPayload?.designation || "",
             department_id: dialogPayload?.department_id || "",
             approval_role: dialogPayload?.approval_role || "",
+            approval_amount: dialogPayload?.approval_amount || "",
             mobile_number: dialogPayload?.mobile_number || "",
-            status: dialogPayload?.status || "Active",
+            status: dialogPayload?.status || "",
         },
         validationSchema: Yup.object({
             officer_name: Yup.string().required("Officer Name is required"),
             designation: Yup.string().required("Designation is required"),
             department_id: Yup.number().required("Department is required"),
             approval_role: Yup.string().required("Approval Role is required"),
+            approval_amount: Yup.string().required("Approval Amount is required"),
             mobile_number: Yup.string().required("Mobile is required"),
         }),
 
@@ -72,31 +83,43 @@ const CreateOfficer = () => {
                 department_id: Number(values.department_id),
                 mobile_number: values.mobile_number,
                 approval_role: values.approval_role,
+                approval_amount: values.approval_amount,
                 status: values.status,
             };
 
             const { code, message } = await CreateUpdateOfficerMasterService(payload, isUpdate);
 
             if (code === 200) {
-                dispatch(showSnackbar({
-                    type: "success",
-                    message: message || (isUpdate ? "Officer updated successfully" : "Officer created successfully"),
-                }));
-
-                dispatch(setModuleRefresh({
-                    moduleName: "OfficerRefresh",
-                    refresh: true
-                }));
-
+                dispatch(showSnackbar({ type: "success", message: message || (isUpdate ? "Officer updated successfully" : "Officer created successfully"), }));
+                dispatch(setModuleRefresh({ moduleName: "OfficerRefresh", refresh: true }));
                 dispatch(closeDialog());
             } else {
-                dispatch(showSnackbar({
-                    type: "error",
-                    message: message || "Failed to save officer details",
-                }));
+                dispatch(showSnackbar({ type: "error", message: message || "Failed to save officer details", }));
             }
         },
     });
+
+    const fetchDepartmentList = async () => {
+        const payload = { limit: 100000, offset: 0 };
+
+        const { code, data } = await DepartmentMasterListService(payload);
+
+        if (code === 200 && data) {
+            const formattedData = (data.data || []).map((item: any) => ({
+                label: item.dep_name || "",
+                value: item.id,
+                ...item,
+            }));
+
+            setDepartmentList(formattedData);
+        } else {
+            setDepartmentList([]);
+        }
+    };
+
+    useEffect(() => {
+        fetchDepartmentList();
+    }, []);
 
     return (
         <GlobalDialogContent
@@ -132,78 +155,91 @@ const CreateOfficer = () => {
                             />
                         </Grid>
 
-                        {/* Department */}
+                        {/* Mobile */}
                         <Grid size={{ xs: 12, md: 6 }}>
-                            <FormLabel sx={labelStyles}>Department</FormLabel>
+                            <FormLabel sx={labelStyles}>Mobile</FormLabel>
                             <TextField
-                                select
                                 fullWidth
                                 size="small"
-                                value={formik.values.department_id}
-                                onChange={(e) => formik.setFieldValue("department_id", e.target.value)}
+                                placeholder="Enter Mobile Number"
+                                name="mobile_number"
+                                value={formik.values.mobile_number}
+                                inputProps={{ maxLength: 10 }}
+                                onChange={(e) => {
+                                    const onlyNumbers = e.target.value.replace(/\D/g, "");
+                                    formik.setFieldValue("mobile_number", onlyNumbers);
+                                }}
                                 onBlur={formik.handleBlur}
-                                error={formik.touched.department_id && Boolean(formik.errors.department_id)}
-                                helperText={formik.touched.department_id && formik.errors.department_id}
                                 sx={MasterTextFieldStyles}
-                            >
-                                <MenuItem value="">Select Department</MenuItem>
-                                <MenuItem value={1}>Engineering</MenuItem>
-                                <MenuItem value={2}>Administration</MenuItem>
-                                <MenuItem value={3}>Finance</MenuItem>
-                                <MenuItem value={4}>Health</MenuItem>
-                                <MenuItem value={5}>Sanitation</MenuItem>
-                            </TextField>
+                                error={ formik.touched.mobile_number && Boolean(formik.errors.mobile_number) }
+                                helperText={ formik.touched.mobile_number && formik.errors.mobile_number }
+                            />
                         </Grid>
 
                         {/* Approval Role */}
                         <Grid size={{ xs: 12, md: 6 }}>
                             <FormLabel sx={labelStyles}>Approval Authority</FormLabel>
                             <Autocomplete
-                                options={Options.approvalAuthorityOptions}
-                                value={formik.values.approval_role || null}
-                                onChange={(_, newValue) => formik.setFieldValue("approval_role", newValue)}
+                                size="small"
+                                options={APPROVALAUTHORITYOPTIONS}
+                                getOptionLabel={(option) => option.label}
+                                value={APPROVALAUTHORITYOPTIONS.find((opt) => opt.value === formik.values.approval_role) || null}
+                                onChange={(_, newValue) => {
+                                    formik.setFieldValue("approval_role", newValue?.value || "");
+                                }}
                                 renderInput={(params) => (
                                     <TextField
                                         {...params}
-                                        placeholder="Select Authority"
-                                        size="small"
+                                        placeholder="Select Approval Authority"
+                                        sx={MasterTextFieldStyles}
                                         error={formik.touched.approval_role && Boolean(formik.errors.approval_role)}
                                         helperText={formik.touched.approval_role && formik.errors.approval_role}
-                                        sx={MasterTextFieldStyles}
                                     />
                                 )}
                             />
                         </Grid>
-
-                        {/* Mobile */}
                         <Grid size={{ xs: 12, md: 6 }}>
-                            <FormLabel sx={labelStyles}>Mobile</FormLabel>
+                            <FormLabel sx={labelStyles}>Approval Amount</FormLabel>
                             <TextField
-                                placeholder="Enter Mobile Number"
                                 fullWidth
                                 size="small"
-                                {...formik.getFieldProps("mobile_number")}
-                                error={formik.touched.mobile_number && Boolean(formik.errors.mobile_number)}
-                                helperText={formik.touched.mobile_number && formik.errors.mobile_number}
+                                placeholder="Enter Approval Amount"
+                                name="approval_amount"
+                                value={formik.values.mobile_number}
+                                inputProps={{ maxLength: 10 }}
+                                onChange={(e) => {
+                                    const onlyNumbers = e.target.value.replace(/\D/g, "");
+                                    formik.setFieldValue("approval_amount", onlyNumbers);
+                                }}
+                                onBlur={formik.handleBlur}
                                 sx={MasterTextFieldStyles}
+                                error={ formik.touched.approval_amount && Boolean(formik.errors.approval_amount) }
+                                helperText={ formik.touched.approval_amount && formik.errors.approval_amount }
                             />
                         </Grid>
 
                         {/* Status */}
                         <Grid size={{ xs: 12, md: 6 }}>
                             <FormLabel sx={labelStyles}>Status</FormLabel>
-                            <TextField
-                                select
-                                fullWidth
+                            <Autocomplete
                                 size="small"
-                                {...formik.getFieldProps("status")}
-                                sx={MasterTextFieldStyles}
-                            >
-                                <MenuItem value="Active">Active</MenuItem>
-                                <MenuItem value="Inactive">Inactive</MenuItem>
-                            </TextField>
+                                options={STATUS_OPTIONS}
+                                getOptionLabel={(option) => option.label}
+                                value={STATUS_OPTIONS.find((opt) => opt.value === formik.values.status) || null}
+                                onChange={(_, newValue) => {
+                                    formik.setFieldValue("status", newValue?.value || "");
+                                }}
+                                renderInput={(params) => (
+                                    <TextField
+                                        {...params}
+                                        placeholder="Select Status"
+                                        sx={MasterTextFieldStyles}
+                                        error={formik.touched.status && Boolean(formik.errors.status)}
+                                        helperText={formik.touched.status && formik.errors.status}
+                                    />
+                                )}
+                            />
                         </Grid>
-
                     </Grid>
                 </Stack>
             }
@@ -211,22 +247,11 @@ const CreateOfficer = () => {
             dialogFooter={
                 <Button
                     variant="contained"
-                    startIcon={formik.isSubmitting ? <CircularProgress size={18} color="inherit" /> : <Save />}
+                    startIcon={ formik.isSubmitting ? ( <CircularProgress size={18} /> ) : ( <Save /> ) }
                     onClick={() => formik.handleSubmit()}
                     disabled={formik.isSubmitting}
-                    sx={{
-                        px: 4,
-                        py: 1.2,
-                        borderRadius: "10px",
-                        textTransform: "none",
-                        fontWeight: 600,
-                        backgroundColor: "#4F46E5",
-                        '&:hover': { backgroundColor: "#4338CA" }
-                    }}
                 >
-                    {formik.isSubmitting
-                        ? (isUpdate ? "Updating..." : "Saving...")
-                        : (isUpdate ? "Update Officer" : "Save Officer")}
+                    {formik.isSubmitting ? "Saving..." : "Save Authority"}
                 </Button>
             }
         />

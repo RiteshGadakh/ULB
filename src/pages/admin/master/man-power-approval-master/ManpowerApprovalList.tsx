@@ -13,6 +13,7 @@ import {
     Button,
     SelectChangeEvent,
     Typography,
+    Chip,
 } from "@mui/material";
 import {
     Search,
@@ -42,12 +43,9 @@ import { CommonIconButton } from "@components/common/CommonButtons";
 
 const headCells = [
     { id: "sr_no", label: "Sr. No.", width: 80 },
-    { id: "approval_letter_number", label: "Approval Number", width: 250 },
-    { id: "contractor_name", label: "Contractor Name", width: 250 },
     { id: "manpower_type", label: "Manpower Type", width: 200 },
+    { id: "approval_letter_number", label: "Approval Number", width: 250 },
     { id: "number_of_staff", label: "No. Of Staff", width: 150 },
-    { id: "contract_start_date", label: "Start Date", width: 200 },
-    { id: "contract_end_date", label: "End Date", width: 200 },
     { id: "contract_approve_date", label: "Approve Date", width: 200 },
     { id: "status", label: "Status", width: 100 },
     { id: "action", label: "Action", width: 150 },
@@ -205,22 +203,18 @@ const ManpowerApprovalList = () => {
                                 {manpowerList.map((row, index) => (
                                     <TableRow key={row.id} hover>
                                         <StyleTableCell>{index + 1}</StyleTableCell>
-                                        <StyleTableCell>{row.approval_letter_number}</StyleTableCell>
-
-
-                                        <StyleTableCell>
-                                            <Typography fontWeight={500}>{row.contractor_name}</Typography>
-                                        </StyleTableCell>
-
                                         <StyleTableCell>{row.manpower_type}</StyleTableCell>
+                                        <StyleTableCell>{row.approval_letter_number}</StyleTableCell>
                                         <StyleTableCell>{row.number_of_staff}</StyleTableCell>
-
-                                        <StyleTableCell formatDate>{row.contract_start_date}</StyleTableCell>
-                                        <StyleTableCell formatDate>{row.contract_end_date}</StyleTableCell>
                                         <StyleTableCell formatDate>{row.approval_date}</StyleTableCell>
 
                                         <StyleTableCell>
-                                            {row.status === "Active" ? "Active" : "Inactive"}
+                                            <Chip
+                                                label={row.status === "Active" ? "Active" : "Inactive"}
+                                                color={row.status === "Active" ? "success" : "default"}
+                                                size="small"
+                                                variant={row.status === "Active" ? "filled" : "outlined"}
+                                            />
                                         </StyleTableCell>
 
                                         <StyleTableCell>

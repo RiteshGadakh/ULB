@@ -13,7 +13,8 @@ import {
     Comment,
     ArrowForward,
     Settings,
-    EditLocation
+    EditLocation,
+    Lightbulb
 } from '@mui/icons-material';
 import { NAVIGATE_MASTER } from '@constant/urls.config';
 import PageHead from '@components/common/page/PageHead';
@@ -38,7 +39,7 @@ const MASTER_CARDS = [
     },
     {
         id: "panel-acts",
-        title: "Acts & SOR",
+        title: "Acts & Rules",
         icon: <MenuBook />,
         description: "Government acts, municipal rules, PWD SOR",
         gradient: "linear-gradient(135deg, #ec4899 0%, #be185d 100%)", // Pink
@@ -46,11 +47,11 @@ const MASTER_CARDS = [
     },
     {
         id: "panel-officers",
-        title: "Officers",
+        title: "Authority",
         icon: <Badge />,
         description: "CMO, Executive Engineers, and HOD Directory",
         gradient: "linear-gradient(135deg, #10b981 0%, #047857 100%)", // Emerald
-        path: `/admin${NAVIGATE_MASTER.MASTERS}${NAVIGATE_MASTER.OFFICER_MASTER}`,
+        path: `/admin${NAVIGATE_MASTER.MASTERS}${NAVIGATE_MASTER.AUTHORITY_MASTER}`,
     },
     {
         id: "panel-vehicles",
@@ -101,13 +102,14 @@ const MASTER_CARDS = [
         path: `/admin${NAVIGATE_MASTER.MASTERS}${NAVIGATE_MASTER.COMMENTS_MASTER}`,
     },
     {
-        id: "panel-location",
-        title: "Location",
-        icon: <EditLocation />,
-        description: "Manage location details and mapping",
-        gradient: "linear-gradient(135deg, #22c55e 0%, #15803d 100%)", // Green
-        path: `/admin${NAVIGATE_MASTER.MASTERS}${NAVIGATE_MASTER.LOCATION_MASTER}`,
-    }
+        id: "panel-electricity",
+        title: "Electricity Meter",
+        icon: <Lightbulb />,
+        description: "Electricity Meter Master ",
+        gradient: "linear-gradient(135deg, #64748b 0%, #334155 100%)", // Slate
+        path: `/admin${NAVIGATE_MASTER.MASTERS}${NAVIGATE_MASTER.ELECTRICITY_MASTER}`,
+    },
+
 ];
 
 const MasterCards = () => {

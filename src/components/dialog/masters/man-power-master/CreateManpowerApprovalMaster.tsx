@@ -26,20 +26,15 @@ import FileUploadBox from "@components/common/file-upload-box/FileUploadBox";
 
 interface FormValues {
     approval_letter_number: string;
-    contractor_name: string;
     manpower_type: string;
     number_of_staff: string;
     approval_date: string;
-    contract_start_date: string;
-    contract_end_date: string;
     status: string;
     approval_document: File;
 }
 
 type DateFields =
     | "approval_date"
-    | "contract_start_date"
-    | "contract_end_date";
 
 const CreateManpowerMaster = () => {
     const dispatch = useDispatch();
@@ -50,26 +45,20 @@ const CreateManpowerMaster = () => {
         enableReinitialize: true,
         initialValues: {
             approval_letter_number: dialogPayload?.approval_letter_number || "",
-            contractor_name: dialogPayload?.contractor_name || "",
             manpower_type: dialogPayload?.manpower_type || "",
             number_of_staff: dialogPayload?.number_of_staff || "",
             approval_date: dialogPayload?.approval_date || "",
-            contract_start_date: dialogPayload?.contract_start_date || "",
-            contract_end_date: dialogPayload?.contract_end_date || "",
             status: dialogPayload?.status || "Active",
             approval_document: dialogPayload?.approval_document || null,
         },
 
         validationSchema: Yup.object({
             approval_letter_number: Yup.string().required("Approval letter number is required"),
-            contractor_name: Yup.string().required("Contractor name is required"),
             manpower_type: Yup.string().required("Manpower type is required"),
             number_of_staff: Yup.number()
                 .typeError("Enter valid number")
                 .required("Number of staff is required"),
             approval_date: Yup.string().required("Approval date is required"),
-            contract_start_date: Yup.string().required("Start date is required"),
-            contract_end_date: Yup.string().required("End date is required"),
             status: Yup.string().required("Status is required"),
             approval_document: Yup.string().required("Approval Document is required"),
         }),
@@ -78,12 +67,9 @@ const CreateManpowerMaster = () => {
             const formData = new FormData();
 
             formData.append("approval_letter_number", values.approval_letter_number);
-            formData.append("contractor_name", values.contractor_name);
             formData.append("manpower_type", values.manpower_type);
             formData.append("number_of_staff", values.number_of_staff);
             formData.append("approval_date", values.approval_date);
-            formData.append("contract_start_date", values.contract_start_date);
-            formData.append("contract_end_date", values.contract_end_date);
             formData.append("status", values.status);
 
             if (values.approval_document)
@@ -132,40 +118,6 @@ const CreateManpowerMaster = () => {
                     <Box sx={{ p: 1 }}>
                         <Grid container spacing={2}>
 
-                            {/* Approval Letter No */}
-                            <Grid size={{ xs: 12, md: 6 }}>
-                                <FormLabel sx={labelStyles}>Approval Letter No</FormLabel>
-                                <TextField
-                                    fullWidth
-                                    name="approval_letter_number"
-                                    placeholder="Approval Letter No."
-                                    size="small"
-                                    value={formik.values.approval_letter_number}
-                                    onChange={formik.handleChange}
-                                    onBlur={formik.handleBlur}
-                                    sx={MasterTextFieldStyles}
-                                    error={formik.touched.approval_letter_number && !!formik.errors.approval_letter_number}
-                                    helperText={formik.touched.approval_letter_number && formik.errors.approval_letter_number}
-                                />
-                            </Grid>
-
-                            {/* Contractor Name */}
-                            <Grid size={{ xs: 12, md: 6 }}>
-                                <FormLabel sx={labelStyles}>Contractor Name</FormLabel>
-                                <TextField
-                                    fullWidth
-                                    name="contractor_name"
-                                    placeholder="Contractor Name"
-                                    size="small"
-                                    value={formik.values.contractor_name}
-                                    onChange={formik.handleChange}
-                                    onBlur={formik.handleBlur}
-                                    sx={MasterTextFieldStyles}
-                                    error={formik.touched.contractor_name && !!formik.errors.contractor_name}
-                                    helperText={formik.touched.contractor_name && formik.errors.contractor_name}
-                                />
-                            </Grid>
-
                             {/* Manpower Type */}
                             <Grid size={{ xs: 12, md: 6 }}>
                                 <FormLabel sx={labelStyles}>Manpower Type</FormLabel>
@@ -180,6 +132,23 @@ const CreateManpowerMaster = () => {
                                     sx={MasterTextFieldStyles}
                                     error={formik.touched.manpower_type && !!formik.errors.manpower_type}
                                     helperText={formik.touched.manpower_type && formik.errors.manpower_type}
+                                />
+                            </Grid>
+
+                            {/* Approval Letter No */}
+                            <Grid size={{ xs: 12, md: 6 }}>
+                                <FormLabel sx={labelStyles}>Approval Letter No</FormLabel>
+                                <TextField
+                                    fullWidth
+                                    name="approval_letter_number"
+                                    placeholder="Approval Letter No."
+                                    size="small"
+                                    value={formik.values.approval_letter_number}
+                                    onChange={formik.handleChange}
+                                    onBlur={formik.handleBlur}
+                                    sx={MasterTextFieldStyles}
+                                    error={formik.touched.approval_letter_number && !!formik.errors.approval_letter_number}
+                                    helperText={formik.touched.approval_letter_number && formik.errors.approval_letter_number}
                                 />
                             </Grid>
 
@@ -204,11 +173,6 @@ const CreateManpowerMaster = () => {
                                 />
                             </Grid>
 
-                            {/* Dates */}
-                            {renderDatePicker("Approval Date", "approval_date")}
-                            {renderDatePicker("Contract Start Date", "contract_start_date")}
-                            {renderDatePicker("Contract End Date", "contract_end_date")}
-
                             {/* Status */}
                             <Grid size={{ xs: 12, md: 6 }}>
                                 <FormLabel sx={labelStyles}>Status</FormLabel>
@@ -225,6 +189,10 @@ const CreateManpowerMaster = () => {
                                     helperText={formik.touched.status && formik.errors.status}
                                 />
                             </Grid>
+
+                            {/* Dates */}
+                            {renderDatePicker("Approval Date", "approval_date")}
+
                             <Grid size={{ xs: 12, md: 6 }}>
                                 <FileUploadBox label="Approval Document" field="approval_document" formik={formik} />
                             </Grid>

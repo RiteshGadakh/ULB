@@ -10,7 +10,8 @@ import {
     Grid,
     FormLabel,
     MenuItem,
-    Box
+    Box,
+    Autocomplete
 } from "@mui/material";
 import { Save } from "@mui/icons-material";
 
@@ -20,46 +21,12 @@ import { showSnackbar } from "@redux/reducer/snackbarMessageSlice";
 import { setModuleRefresh } from "@redux/reducer/refreshSlice";
 import { closeDialog } from "@redux/reducer/dialogSlice";
 import { VehicalMasterCreateService, VehicalMasterUpdateService } from "@utils/services/master.service";
+import { MasterTextFieldStyles, labelStyles } from "@constant/commonFunction";
 
-const MasterTextFieldStyles = {
-    "& .MuiOutlinedInput-root": {
-        borderRadius: "12px",
-        backgroundColor: "#f8fafc",
-        transition: "0.2s",
-
-        "& fieldset": {
-            borderColor: "#e2e8f0",
-        },
-
-        "&:hover fieldset": {
-            borderColor: "#6366f1",
-        },
-
-        "&.Mui-focused fieldset": {
-            borderColor: "#4F46E5",
-            borderWidth: "1px",
-        },
-    },
-
-    "& .MuiInputBase-input": {
-        fontSize: "13px",
-        padding: "10px 12px",
-    },
-
-    "& .MuiFormHelperText-root": {
-        fontSize: "11px",
-        marginLeft: "4px",
-    },
-};
-
-const labelStyles = {
-    fontSize: "11px",
-    fontWeight: 700,
-    textTransform: "uppercase",
-    letterSpacing: "0.08rem",
-    color: "#64748b",
-    mb: 0.5,
-};
+ const STATUS_OPTIONS = [
+    { label: "Active", value: "Active" },
+    { label: "Inactive", value: "Inactive" },
+];
 
 const CreateVehicleMaster = () => {
     const dispatch = useDispatch();
@@ -211,16 +178,24 @@ const CreateVehicleMaster = () => {
                         {/* Status */}
                         <Grid size={{ xs: 12, md: 6 }}>
                             <FormLabel sx={labelStyles}>Status</FormLabel>
-                            <TextField
-                                select
-                                fullWidth
+                            <Autocomplete
                                 size="small"
-                                {...formik.getFieldProps("status")}
-                                sx={MasterTextFieldStyles}
-                            >
-                                <MenuItem value="Active">Active</MenuItem>
-                                <MenuItem value="Inactive">Inactive</MenuItem>
-                            </TextField>
+                                options={STATUS_OPTIONS}
+                                getOptionLabel={(option) => option.label}
+                                value={STATUS_OPTIONS.find((opt) => opt.value === formik.values.status) || null}
+                                onChange={(_, newValue) => {
+                                    formik.setFieldValue("status", newValue?.value || "");
+                                }}
+                                renderInput={(params) => (
+                                    <TextField
+                                        {...params}
+                                        placeholder="Select Status"
+                                        sx={MasterTextFieldStyles}
+                                        error={formik.touched.status && Boolean(formik.errors.status)}
+                                        helperText={formik.touched.status as any && formik.errors.status}
+                                    />
+                                )}
+                            />
                         </Grid>
 
                     </Grid>

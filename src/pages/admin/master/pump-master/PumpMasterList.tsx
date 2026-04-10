@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import {
   Table, TableBody, TableContainer, TableRow, Card, TextField, Grid,
   InputAdornment, IconButton, Tooltip, Button, SelectChangeEvent, Typography,
-  Autocomplete
+  Chip
 } from "@mui/material";
 import {
   Search, Add, EditNoteOutlined, DeleteForeverOutlined,
@@ -23,15 +23,15 @@ import NoDataFound from "@components/common/table/NoDataFoundModule";
 import CustomPagination from "@components/common/table/TablePagination";
 
 import { PowerPumpListService } from "@utils/services/master.service";
-import { GetLocationService } from "@utils/services/user.service";
 
 const headCells = [
-  { id: "sr_no", label: "Sr. No." ,width:50},
+  { id: "sr_no", label: "Sr. No.", width: 200 },
   { id: "pump_name", label: "Pump Name", width: 200 },
-  { id: "pump_code", label: "Pump Code", width: 150 },
-  { id: "capacity", label: "Capacity", width: 120 },
-  { id: "installation_date", label: "Date", width: 180 },
-  { id: "location_name", label: "Location", width: 150 },
+  { id: "pump_code", label: "Pump Number", width: 150 },
+  { id: "unique_identification_number", label: "Unique Number", width: 150 },
+  { id: "condition", label: "Pump Condition", width: 150 },
+  { id: "capacity", label: "Pump Capacity", width: 120 },
+  { id: "cost", label: "Pump Cost", width: 120 },
   { id: "status", label: "Status", width: 120 },
   { id: "action", label: "Action", width: 200 },
 ];
@@ -56,7 +56,6 @@ const PumpMasterList = () => {
   const [loading, setLoading] = useState(false);
   const [pumps, setPumps] = useState<any[]>([]);
   const [payload, setPayload] = useState<Payload>(defaultPayload);
-  const [userList, setUserList] = useState<{ id: number; location: string }[]>([]);
 
   const refresh = useSelector(
     (state: RootState) => state.refresh?.PowerPumpRefresh
@@ -114,20 +113,11 @@ const PumpMasterList = () => {
   };
 
   const handleAddPump = () => {
-    dispatch(openDialog({
-      title: "Add Power Pump",
-      dialogType: "CreatePowerPump",
-      size: "sm"
-    }));
+    dispatch(openDialog({ title: "Add Power Pump", dialogType: "CreatePowerPump", size: "sm" }));
   };
 
   const handleEditPump = (row: any) => {
-    dispatch(openDialog({
-      title: "Edit Power Pump",
-      dialogType: "CreatePowerPump",
-      size: "sm",
-      payload: row
-    }));
+    dispatch(openDialog({ title: "Edit Power Pump", dialogType: "CreatePowerPump", size: "sm", payload: row }));
   };
 
   const handleDeletePump = (row: any) => {
@@ -218,14 +208,14 @@ const PumpMasterList = () => {
 
         </Grid>
 
-        <TableContainer sx={{ minHeight: 'calc(90vh - 150px)', maxHeight: 'calc(90vh - 150px)' }}>
+        <TableContainer sx={{ minHeight: 'calc(90vh - 140px)', maxHeight: 'calc(90vh - 140px)' }}>
           <Table stickyHeader size="small">
 
             <TableHeadList headCells={headCells} />
 
             {!loading && pumps.length > 0 && (
               <TableBody>
-                {pumps.map((row,index) => (
+                {pumps.map((row, index: number) => (
                   <TableRow
                     key={row.id}
                     hover
@@ -234,31 +224,23 @@ const PumpMasterList = () => {
                       "&:hover": { backgroundColor: "#f5f9ff" }
                     }}
                   >
-                    <StyleTableCell>{index + 1}</StyleTableCell>
-
+                    <StyleTableCell> {index + 1} </StyleTableCell>
+                    <StyleTableCell> {row.pump_name} </StyleTableCell>
+                    <StyleTableCell> {row.pump_number} </StyleTableCell>
+                    <StyleTableCell> {row.unique_identification_number} </StyleTableCell>
+                    <StyleTableCell> {row.condition} </StyleTableCell>
+                    <StyleTableCell> {row.capacity} </StyleTableCell>
+                    <StyleTableCell> {row.cost} </StyleTableCell>
                     <StyleTableCell>
-                      <Typography fontWeight={500}>{row.pump_name}</Typography>
+                      <Chip
+                        label={row.status === "Active" ? "Active" : "Inactive"}
+                        color={row.status === "Active" ? "success" : "default"}
+                        size="small"
+                        variant={row.status === "Active" ? "filled" : "outlined"}
+                      />
                     </StyleTableCell>
 
-                    <StyleTableCell>
-                      <Typography>{row.pump_code}</Typography>
-                    </StyleTableCell>
 
-                    <StyleTableCell>
-                      <Typography>{row.capacity}</Typography>
-                    </StyleTableCell>
-
-                    <StyleTableCell>
-                      <Typography>{row.installation_date}</Typography>
-                    </StyleTableCell>
-
-                    <StyleTableCell>
-                      <Typography>{row.location_id}</Typography>
-                    </StyleTableCell>           
-
-                    <StyleTableCell>
-                      <Typography>{row.status}</Typography>
-                    </StyleTableCell>
 
                     <StyleTableCell>
                       <CommonIconButton
